@@ -1,0 +1,1 @@
+Adds a Contact us section with an email address, website and issue tracker, under About and in Settings.
