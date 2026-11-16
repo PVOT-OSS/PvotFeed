@@ -75,5 +75,5 @@ released, with a new effective date at the top.
 
 ## Contact
 
-Questions about this policy: danascape@gmail.com, or open an issue at
+Questions about this policy: developer@prauga.com, or open an issue at
 https://github.com/PVOT-OSS/PvotFeed/issues.
