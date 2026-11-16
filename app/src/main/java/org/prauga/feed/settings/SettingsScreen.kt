@@ -43,6 +43,8 @@ import org.prauga.feed.refresh.RefreshScheduler
 import org.prauga.feed.ui.SubScreen
 
 private val TEXT_SCALES = listOf(0.9f, 1f, 1.2f)
+private const val CONTACT_MAIL = "mailto:developer@prauga.com"
+private const val CONTACT_WEBSITE = "https://pvot-oss.github.io/contact/"
 
 @Composable
 fun SettingsScreen(
@@ -53,6 +55,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
+    val uri = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val scale by preferences.textScale.collectAsState(1f)
     val background by preferences.backgroundRefresh.collectAsState(true)
@@ -135,6 +138,7 @@ fun SettingsScreen(
         item {
             PvotListGroup {
                 item { PvotPreferenceRow(stringResource(R.string.about), onClick = onOpenAbout, value = BuildConfig.VERSION_NAME, icon = { Icon(painterResource(R.drawable.ic_info), null) }) }
+                item { PvotListRow(stringResource(R.string.contact_title), supportingText = stringResource(R.string.contact_email_address), onClick = { runCatching { uri.openUri(CONTACT_MAIL) } }, leading = { Icon(painterResource(R.drawable.ic_mail), null) }) }
             }
         }
     }
@@ -154,6 +158,14 @@ fun AboutScreen(onBack: () -> Unit) {
             PvotListGroup(title = stringResource(R.string.about_privacy_title)) {
                 item { Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(16.dp)) }
                 item { Text(stringResource(R.string.about_content), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp)) }
+            }
+        }
+        item {
+            PvotListGroup(title = stringResource(R.string.contact_title)) {
+                item { Text(stringResource(R.string.contact_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(16.dp)) }
+                item { PvotListRow(stringResource(R.string.contact_email), supportingText = stringResource(R.string.contact_email_address), onClick = { runCatching { uri.openUri(CONTACT_MAIL) } }, leading = { Icon(painterResource(R.drawable.ic_mail), null) }) }
+                item { PvotListRow(stringResource(R.string.contact_website), supportingText = stringResource(R.string.contact_website_summary), onClick = { uri.openUri(CONTACT_WEBSITE) }, leading = { Icon(painterResource(R.drawable.ic_world), null) }) }
+                item { PvotListRow(stringResource(R.string.contact_issues), supportingText = stringResource(R.string.contact_issues_summary), onClick = { uri.openUri("https://github.com/PVOT-OSS/PvotFeed/issues") }) }
             }
         }
         item {

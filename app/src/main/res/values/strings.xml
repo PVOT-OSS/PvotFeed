@@ -113,6 +113,14 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy">Pvot Feed has no account, no analytics and no server of its own. Your phone fetches feeds, articles and pictures directly from each outlet, so those outlets see a request from your phone, like when you visit their site. Everything you read and hide stays on the phone.</string>
+    <string name="contact_title">Contact us</string>
+    <string name="contact_intro">Pvot Feed is made and published by Prauga. Write to us about the app, its sources or anything you read in it.</string>
+    <string name="contact_email">Email</string>
+    <string name="contact_email_address">developer@prauga.com</string>
+    <string name="contact_website">Website</string>
+    <string name="contact_website_summary">pvot-oss.github.io/contact</string>
+    <string name="contact_issues">Report a problem</string>
+    <string name="contact_issues_summary">github.com/PVOT-OSS/PvotFeed/issues</string>
     <string name="about_source">Source code</string>
     <string name="about_source_summary">github.com/PVOT-OSS/PvotFeed</string>
     <string name="about_licence">Licence</string>
