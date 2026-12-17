@@ -4,6 +4,7 @@
 package org.prauga.feed.core.feeds
 
 import java.net.URI
+import java.net.URISyntaxException
 import org.jsoup.Jsoup
 import org.prauga.feed.core.model.SourceKind
 
@@ -23,7 +24,7 @@ object FeedLinks {
         return try {
             val uri = URI(text)
             if (uri.host.isNullOrEmpty() || '.' !in uri.host) null else uri.toString()
-        } catch (_: Exception) {
+        } catch (_: URISyntaxException) {
             null
         }
     }
@@ -140,14 +141,14 @@ object FeedLinks {
     fun host(url: String): String =
         try {
             URI(url).host?.lowercase()?.removePrefix("www.")?.removePrefix("m.") ?: ""
-        } catch (_: Exception) {
+        } catch (_: URISyntaxException) {
             ""
         }
 
     private fun path(url: String): String =
         try {
             URI(url).path ?: ""
-        } catch (_: Exception) {
+        } catch (_: URISyntaxException) {
             ""
         }
 
@@ -164,7 +165,7 @@ object FeedLinks {
                     k to v
                 }
                 .toMap()
-        } catch (_: Exception) {
+        } catch (_: URISyntaxException) {
             emptyMap()
         }
 

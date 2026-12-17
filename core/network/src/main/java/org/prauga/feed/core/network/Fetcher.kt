@@ -6,14 +6,15 @@ package org.prauga.feed.core.network
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.request
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.utils.io.readAvailable
 import java.io.ByteArrayOutputStream
-import java.io.IOException
 import java.net.URI
+import java.net.URISyntaxException
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Semaphore
@@ -44,6 +45,8 @@ class Fetcher(
 ) {
     private val hosts = ConcurrentHashMap<String, Semaphore>()
 
+    // Whatever the client throws fails this one fetch, never the whole refresh.
+    @Suppress("TooGenericExceptionCaught")
     suspend fun get(
         url: String,
         etag: String? = null,
@@ -53,7 +56,7 @@ class Fetcher(
         val host =
             try {
                 URI(url).host?.lowercase().orEmpty()
-            } catch (_: Exception) {
+            } catch (_: URISyntaxException) {
                 return FetchResult.Failed(null, "Not a link")
             }
         val gate =
@@ -75,34 +78,34 @@ class Fetcher(
                                     response.status.value,
                                     "HTTP ${response.status.value}",
                                 )
-                            else -> {
-                                val channel = response.bodyAsChannel()
-                                val out = ByteArrayOutputStream()
-                                val buffer = ByteArray(16 * 1024)
-                                while (true) {
-                                    val n = channel.readAvailable(buffer)
-                                    if (n < 0) break
-                                    out.write(buffer, 0, n)
-                                    if (out.size() > maxBytes) break
-                                }
-                                FetchResult.Body(
-                                    bytes = out.toByteArray(),
-                                    finalUrl = response.request.url.toString(),
-                                    contentType = response.headers[HttpHeaders.ContentType],
-                                    etag = response.headers[HttpHeaders.ETag],
-                                    lastModified = response.headers[HttpHeaders.LastModified],
-                                )
-                            }
+                            else -> body(response)
                         }
                     }
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: IOException) {
-                FetchResult.Failed(null, e.message ?: e.javaClass.simpleName)
             } catch (e: Exception) {
                 FetchResult.Failed(null, e.message ?: e.javaClass.simpleName)
             }
         }
+    }
+
+    private suspend fun body(response: HttpResponse): FetchResult.Body {
+        val channel = response.bodyAsChannel()
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(16 * 1024)
+        while (true) {
+            val n = channel.readAvailable(buffer)
+            if (n < 0) break
+            out.write(buffer, 0, n)
+            if (out.size() > maxBytes) break
+        }
+        return FetchResult.Body(
+            bytes = out.toByteArray(),
+            finalUrl = response.request.url.toString(),
+            contentType = response.headers[HttpHeaders.ContentType],
+            etag = response.headers[HttpHeaders.ETag],
+            lastModified = response.headers[HttpHeaders.LastModified],
+        )
     }
 
     companion object {

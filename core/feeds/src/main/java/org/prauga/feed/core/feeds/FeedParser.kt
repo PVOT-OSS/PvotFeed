@@ -5,6 +5,7 @@ package org.prauga.feed.core.feeds
 
 import java.io.ByteArrayInputStream
 import java.net.URI
+import java.net.URISyntaxException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -30,19 +31,11 @@ class FeedParser(private val newParser: () -> XmlPullParser) {
 
     private fun parseXml(body: ByteArray, url: String): ParsedFeed {
         val parser = newParser()
-        try {
-            parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
-        } catch (_: XmlPullParserException) {}
-        try {
-            parser.setFeature(RELAXED, true)
-        } catch (_: XmlPullParserException) {}
+        parser.trySetFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES)
+        parser.trySetFeature(RELAXED)
         try {
             parser.setInput(ByteArrayInputStream(body), null)
-            HTML_ENTITIES.forEach { (name, value) ->
-                try {
-                    parser.defineEntityReplacementText(name, value)
-                } catch (_: Exception) {}
-            }
+            HTML_ENTITIES.forEach { (name, value) -> parser.tryDefineEntity(name, value) }
             while (parser.next() != XmlPullParser.START_TAG) {
                 if (parser.eventType == XmlPullParser.END_DOCUMENT)
                     throw FeedFormatException("No root element")
@@ -259,7 +252,7 @@ class FeedParser(private val newParser: () -> XmlPullParser) {
         val root =
             try {
                 Json.parseToJsonElement(text).jsonObject
-            } catch (e: Exception) {
+            } catch (e: IllegalArgumentException) {
                 throw FeedFormatException("Broken JSON: ${e.message}", e)
             }
         if (root.string("version")?.contains("jsonfeed.org") != true)
@@ -333,6 +326,28 @@ class FeedParser(private val newParser: () -> XmlPullParser) {
             }
         }
 
+        /** False when this parser lacks [feature]; most feeds still parse without it. */
+        fun XmlPullParser.trySetFeature(feature: String): Boolean =
+            try {
+                setFeature(feature, true)
+                true
+            } catch (_: XmlPullParserException) {
+                false
+            }
+
+        /**
+         * False when this parser can't take entity definitions; the entity then stays unresolved.
+         */
+        fun XmlPullParser.tryDefineEntity(name: String, value: String): Boolean =
+            try {
+                defineEntityReplacementText(name, value)
+                true
+            } catch (_: XmlPullParserException) {
+                false
+            } catch (_: IllegalStateException) {
+                false
+            }
+
         fun JsonObject.string(key: String): String? =
             (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 
@@ -355,7 +370,7 @@ class FeedParser(private val newParser: () -> XmlPullParser) {
         fun hostOf(url: String): String =
             try {
                 URI(url).host?.removePrefix("www.") ?: url
-            } catch (_: Exception) {
+            } catch (_: URISyntaxException) {
                 url
             }
 
@@ -363,7 +378,9 @@ class FeedParser(private val newParser: () -> XmlPullParser) {
             val trimmed = link?.trim()?.takeIf { it.isNotEmpty() } ?: return null
             return try {
                 URI(base).resolve(trimmed.replace(" ", "%20")).toString()
-            } catch (_: Exception) {
+            } catch (_: URISyntaxException) {
+                trimmed
+            } catch (_: IllegalArgumentException) {
                 trimmed
             }
         }

@@ -13,10 +13,8 @@
     <ID>MagicNumber:FeedDates.kt:FeedDates$10</ID>
     <ID>MagicNumber:FeedDates.kt:FeedDates$4</ID>
     <ID>MagicNumber:Html.kt:Html$60</ID>
-    <ID>ReturnCount:FeedDates.kt:FeedDates$private fun rfc: Instant?</ID>
     <ID>ReturnCount:Html.kt:Html$fun text: String</ID>
     <ID>ReturnCount:LinkCleaner.kt:LinkCleaner$fun clean: String</ID>
     <ID>ThrowsCount:FeedParser.kt:FeedParser$private fun parseXml: ParsedFeed</ID>
-    <ID>TooGenericExceptionCaught:FeedParser.kt:FeedParser$e: Exception</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -4,6 +4,7 @@
 package org.prauga.feed.core.reader
 
 import java.net.URI
+import java.net.URISyntaxException
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -191,7 +192,9 @@ object Extractor {
     private fun Element.absUrlOf(value: String): String? =
         try {
             URI(baseUri()).resolve(value).toString()
-        } catch (_: Exception) {
+        } catch (_: URISyntaxException) {
+            null
+        } catch (_: IllegalArgumentException) {
             null
         }
 

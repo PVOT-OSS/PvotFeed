@@ -80,19 +80,26 @@ object FeedDates {
     }
 
     private fun rfc(text: String): Instant? {
-        var s = text.substringAfter(',', text).trim().replace(Regex("\\s+"), " ")
-        val parts = s.split(' ').toMutableList()
+        val parts =
+            text
+                .substringAfter(',', text)
+                .trim()
+                .replace(Regex("\\s+"), " ")
+                .split(' ')
+                .toMutableList()
         val last = parts.lastOrNull() ?: return null
         val offset =
             zoneNames[last.uppercase(Locale.ROOT)]
                 ?: if (Regex("[+-]\\d{2}:?\\d{2}").matches(last)) last.replace(":", "") else null
         if (offset != null) parts[parts.lastIndex] = offset else parts.add("+0000")
-        s = parts.joinToString(" ")
-        for (formatter in rfc822) {
-            try {
-                return ZonedDateTime.parse(s, formatter).toInstant()
-            } catch (_: DateTimeParseException) {}
-        }
-        return null
+        val normal = parts.joinToString(" ")
+        return rfc822.firstNotNullOfOrNull { parseOrNull(normal, it) }
     }
+
+    private fun parseOrNull(text: String, formatter: DateTimeFormatter): Instant? =
+        try {
+            ZonedDateTime.parse(text, formatter).toInstant()
+        } catch (_: DateTimeParseException) {
+            null
+        }
 }
