@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,7 +26,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -42,11 +45,28 @@ import org.prauga.feed.core.model.Region
 import org.prauga.feed.core.model.Topic
 import org.prauga.feed.ui.Pill
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SetupScreen(viewModel: SetupViewModel, onDone: () -> Unit, onBack: (() -> Unit)?) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    val done by rememberUpdatedState(onDone)
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                SetupEffect.Done -> done()
+            }
+        }
+    }
+    SetupContent(state, viewModel::onEvent, onBack)
+}
+
+@Composable
+private fun SetupContent(
+    state: SetupUiState,
+    onEvent: (SetupEvent) -> Unit,
+    onBack: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Column(
                 Modifier.weight(1f)
@@ -54,87 +74,105 @@ fun SetupScreen(viewModel: SetupViewModel, onDone: () -> Unit, onBack: (() -> Un
                     .padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Box(Modifier.height(if (onBack != null) 8.dp else 40.dp)) {}
-                if (onBack != null) {
-                    PvotIconButton(
-                        painterResource(R.drawable.ic_close),
-                        stringResource(android.R.string.cancel),
-                        onBack,
-                        colors = PvotIconButtonDefaults.plainColors(),
-                    )
-                }
-                Icon(
-                    painterResource(R.drawable.ic_rss),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(40.dp).pvotReveal(0),
-                )
-                Text(
-                    stringResource(R.string.setup_title),
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.pvotReveal(1),
-                )
-                Text(
-                    stringResource(R.string.setup_lead),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.pvotReveal(2),
-                )
+                Intro(onBack)
                 Spacer(Modifier.height(12.dp))
                 Section(stringResource(R.string.setup_where), 3)
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.pvotReveal(4),
-                ) {
+                Choices(revealIndex = 4) {
                     Region.entries.forEach { region ->
                         Pill(
                             stringResource(region.label),
                             region in state.regions,
-                            { viewModel.toggle(region) },
+                            { onEvent(SetupEvent.ToggleRegion(region)) },
                         )
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 Section(stringResource(R.string.setup_what), 5)
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.pvotReveal(6),
-                ) {
+                Choices(revealIndex = 6) {
                     Topic.entries.forEach { topic ->
                         Pill(
                             stringResource(topic.label),
                             topic in state.topics,
-                            { viewModel.toggle(topic) },
+                            { onEvent(SetupEvent.ToggleTopic(topic)) },
                         )
                     }
                 }
                 Spacer(Modifier.height(24.dp))
             }
-            Column(
-                Modifier.fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 16.dp)
-                    .navigationBarsPadding(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    if (state.canStart || state.saving)
-                        pluralStringResource(R.plurals.setup_count, state.count, state.count)
-                    else stringResource(R.string.setup_pick_one),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                PvotButton(
-                    stringResource(R.string.setup_start),
-                    onClick = { viewModel.start(onDone) },
-                    enabled = state.canStart,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            Footer(state, onStart = { onEvent(SetupEvent.Start) })
         }
+    }
+}
+
+@Composable
+private fun Intro(onBack: (() -> Unit)?) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.height(if (onBack != null) 8.dp else 40.dp)) {}
+        if (onBack != null) {
+            PvotIconButton(
+                painterResource(R.drawable.ic_close),
+                stringResource(android.R.string.cancel),
+                onBack,
+                colors = PvotIconButtonDefaults.plainColors(),
+            )
+        }
+        Icon(
+            painterResource(R.drawable.ic_rss),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(40.dp).pvotReveal(0),
+        )
+        Text(
+            stringResource(R.string.setup_title),
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.pvotReveal(1),
+        )
+        Text(
+            stringResource(R.string.setup_lead),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.pvotReveal(2),
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Choices(revealIndex: Int, content: @Composable FlowRowScope.() -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.pvotReveal(revealIndex),
+        content = content,
+    )
+}
+
+@Composable
+private fun Footer(state: SetupUiState, onStart: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 16.dp)
+            .navigationBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            when {
+                !state.loaded -> ""
+                state.canStart || state.saving ->
+                    pluralStringResource(R.plurals.setup_count, state.count, state.count)
+                else -> stringResource(R.string.setup_pick_one)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        PvotButton(
+            stringResource(R.string.setup_start),
+            onClick = onStart,
+            enabled = state.canStart,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -148,14 +186,14 @@ private fun Section(title: String, index: Int) {
     )
 }
 
-val Region.label: Int
+internal val Region.label: Int
     get() =
         when (this) {
             Region.INDIA -> R.string.region_india
             Region.WORLD -> R.string.region_world
         }
 
-val Topic.label: Int
+internal val Topic.label: Int
     get() =
         when (this) {
             Topic.TOP -> R.string.topic_top
