@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:StoryGrouper.kt:StoryGrouper$fun group: Map&lt;Long, Long&gt;</ID>
+    <ID>LoopWithTooManyJumpStatements:StoryGrouper.kt:StoryGrouper$for</ID>
+    <ID>MagicNumber:StoryGrouper.kt:StoryGrouper$0.7</ID>
+    <ID>MagicNumber:StoryGrouper.kt:StoryGrouper$36</ID>
+    <ID>MagicNumber:StoryGrouper.kt:StoryRanking$0.5</ID>
+    <ID>MagicNumber:Words.kt:Words$3</ID>
+    <ID>MagicNumber:Words.kt:Words$4</ID>
+  </CurrentIssues>
+</SmellBaseline>

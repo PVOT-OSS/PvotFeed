@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 plugins {
-    alias(libs.plugins.feed.android.application)
-    alias(libs.plugins.feed.android.compose)
+    alias(libs.plugins.pvot.android.application)
+    alias(libs.plugins.pvot.android.compose)
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -17,11 +17,6 @@ android {
     }
 
     buildFeatures { buildConfig = true }
-
-    dependenciesInfo {
-        includeInApk = false
-        includeInBundle = false
-    }
 
     buildTypes {
         debug { applicationIdSuffix = ".dev" }

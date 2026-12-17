@@ -8,6 +8,10 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.room) apply false
+    alias(libs.plugins.kotlin.jvm) apply false
+    alias(libs.plugins.spotless) apply false
+    alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.pvot.quality.spotless)
 }
 
 // Semantic versioning: bump MAJOR for incompatible changes (data or behaviour people rely on),

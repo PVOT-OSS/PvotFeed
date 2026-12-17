@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:Extractor.kt:Extractor$private fun collect</ID>
+    <ID>LoopWithTooManyJumpStatements:Extractor.kt:Extractor$for</ID>
+    <ID>MagicNumber:Extractor.kt:Extractor$0.5</ID>
+    <ID>MagicNumber:Extractor.kt:Extractor$1.25</ID>
+    <ID>MagicNumber:Extractor.kt:Extractor$120</ID>
+    <ID>MagicNumber:Extractor.kt:Extractor$160</ID>
+    <ID>MagicNumber:Extractor.kt:Extractor$3</ID>
+    <ID>MagicNumber:Extractor.kt:Extractor$40</ID>
+    <ID>MagicNumber:Extractor.kt:Extractor$400</ID>
+    <ID>ReturnCount:Extractor.kt:Extractor$private fun image: String?</ID>
+    <ID>TooManyFunctions:Extractor.kt:Extractor</ID>
+  </CurrentIssues>
+</SmellBaseline>

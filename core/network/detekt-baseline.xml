@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:Fetcher.kt:Fetcher$suspend fun get: FetchResult</ID>
+    <ID>LoopWithTooManyJumpStatements:Fetcher.kt:Fetcher$while</ID>
+    <ID>MagicNumber:FeedHttp.kt:FeedHttp$10_000</ID>
+    <ID>MagicNumber:FeedHttp.kt:FeedHttp$15_000</ID>
+    <ID>MagicNumber:FeedHttp.kt:FeedHttp$25_000</ID>
+    <ID>MagicNumber:Fetcher.kt:Fetcher$1024</ID>
+    <ID>MagicNumber:Fetcher.kt:Fetcher$200</ID>
+    <ID>MagicNumber:Fetcher.kt:Fetcher$299</ID>
+    <ID>MagicNumber:Fetcher.kt:Fetcher$6</ID>
+    <ID>TooGenericExceptionCaught:Fetcher.kt:Fetcher$e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

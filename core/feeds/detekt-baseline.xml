@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:FeedParser.kt:FeedParser.Rss$isImage &amp;&amp; href != null &amp;&amp; (image == null || width &gt; imageWidth)</ID>
+    <ID>CyclomaticComplexMethod:FeedLinks.kt:FeedLinks$fun direct: List&lt;Candidate&gt;</ID>
+    <ID>CyclomaticComplexMethod:FeedParser.kt:FeedParser.Atom$private fun readEntry: ParsedItem</ID>
+    <ID>CyclomaticComplexMethod:FeedParser.kt:FeedParser.Rss$private fun readItem: ParsedItem</ID>
+    <ID>LongMethod:FeedParser.kt:FeedParser.Rss$private fun readItem: ParsedItem</ID>
+    <ID>LoopWithTooManyJumpStatements:FeedParser.kt:FeedParser.Atom$while</ID>
+    <ID>LoopWithTooManyJumpStatements:FeedParser.kt:FeedParser.Rss$while</ID>
+    <ID>LoopWithTooManyJumpStatements:Opml.kt:Opml$while</ID>
+    <ID>MagicNumber:FeedDates.kt:FeedDates$10</ID>
+    <ID>MagicNumber:FeedDates.kt:FeedDates$4</ID>
+    <ID>MagicNumber:Html.kt:Html$60</ID>
+    <ID>ReturnCount:FeedDates.kt:FeedDates$private fun rfc: Instant?</ID>
+    <ID>ReturnCount:Html.kt:Html$fun text: String</ID>
+    <ID>ReturnCount:LinkCleaner.kt:LinkCleaner$fun clean: String</ID>
+    <ID>ThrowsCount:FeedParser.kt:FeedParser$private fun parseXml: ParsedFeed</ID>
+    <ID>TooGenericExceptionCaught:FeedParser.kt:FeedParser$e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

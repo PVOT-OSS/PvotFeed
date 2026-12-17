@@ -1,0 +1,71 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:FeedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FeedScreen</ID>
+    <ID>CyclomaticComplexMethod:SourcesScreen.kt:@Composable fun SourcesScreen</ID>
+    <ID>CyclomaticComplexMethod:ThreadScreen.kt:private fun layout: List&lt;Part&gt;</ID>
+    <ID>LambdaParameterEventTrailing:StoryScreen.kt:onClick: () -&gt; Unit</ID>
+    <ID>LongMethod:FeedNavigation.kt:@Composable fun FeedNavigation</ID>
+    <ID>LongMethod:FeedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FeedScreen</ID>
+    <ID>LongMethod:ReaderScreen.kt:@Composable fun ReaderScreen</ID>
+    <ID>LongMethod:SettingsScreen.kt:@Composable fun AboutScreen</ID>
+    <ID>LongMethod:SettingsScreen.kt:@Composable fun SettingsScreen</ID>
+    <ID>LongMethod:SetupScreen.kt:@OptIn(ExperimentalLayoutApi::class) @Composable fun SetupScreen</ID>
+    <ID>LongMethod:SourcesScreen.kt:@Composable fun SourcesScreen</ID>
+    <ID>LongMethod:StoryCards.kt:@Composable private fun Outlets</ID>
+    <ID>LongMethod:ThreadScreen.kt:@Composable fun ThreadScreen</ID>
+    <ID>MagicNumber:FeedApplication.kt:FeedApplication$1024</ID>
+    <ID>MagicNumber:FeedApplication.kt:FeedApplication$150L</ID>
+    <ID>MagicNumber:FeedScreen.kt:0.4f</ID>
+    <ID>MagicNumber:FeedScreen.kt:0.8f</ID>
+    <ID>MagicNumber:FeedScreen.kt:16f</ID>
+    <ID>MagicNumber:FeedScreen.kt:9f</ID>
+    <ID>MagicNumber:FeedViewModel.kt:FeedViewModel$800</ID>
+    <ID>MagicNumber:ListsScreen.kt:3</ID>
+    <ID>MagicNumber:ReaderScreen.kt:0.7f</ID>
+    <ID>MagicNumber:ReaderScreen.kt:1.55f</ID>
+    <ID>MagicNumber:ReaderScreen.kt:16f</ID>
+    <ID>MagicNumber:ReaderScreen.kt:3</ID>
+    <ID>MagicNumber:ReaderScreen.kt:6</ID>
+    <ID>MagicNumber:ReaderScreen.kt:8</ID>
+    <ID>MagicNumber:ReaderScreen.kt:9f</ID>
+    <ID>MagicNumber:SettingsScreen.kt:0.05f</ID>
+    <ID>MagicNumber:SettingsScreen.kt:0.9f</ID>
+    <ID>MagicNumber:SettingsScreen.kt:1.2f</ID>
+    <ID>MagicNumber:SetupScreen.kt:3</ID>
+    <ID>MagicNumber:SetupScreen.kt:4</ID>
+    <ID>MagicNumber:SetupScreen.kt:5</ID>
+    <ID>MagicNumber:SetupScreen.kt:6</ID>
+    <ID>MagicNumber:StoryCards.kt:0.72f</ID>
+    <ID>MagicNumber:StoryCards.kt:12</ID>
+    <ID>MagicNumber:StoryCards.kt:16f</ID>
+    <ID>MagicNumber:StoryCards.kt:18</ID>
+    <ID>MagicNumber:StoryCards.kt:3</ID>
+    <ID>MagicNumber:StoryCards.kt:9f</ID>
+    <ID>MagicNumber:StoryScreen.kt:16f</ID>
+    <ID>MagicNumber:StoryScreen.kt:9f</ID>
+    <ID>MagicNumber:ThreadScreen.kt:3</ID>
+    <ID>MagicNumber:Ui.kt:24</ID>
+    <ID>MagicNumber:Ui.kt:48</ID>
+    <ID>MagicNumber:Ui.kt:60</ID>
+    <ID>ModifierMissing:FeedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FeedScreen</ID>
+    <ID>ModifierMissing:ListsScreen.kt:@Composable fun ListsScreen</ID>
+    <ID>ModifierMissing:ListsScreen.kt:@Composable fun Tags</ID>
+    <ID>ModifierMissing:ReaderScreen.kt:@Composable fun ReaderScreen</ID>
+    <ID>ModifierMissing:SettingsScreen.kt:@Composable fun AboutScreen</ID>
+    <ID>ModifierMissing:SettingsScreen.kt:@Composable fun SettingsScreen</ID>
+    <ID>ModifierMissing:SetupScreen.kt:@OptIn(ExperimentalLayoutApi::class) @Composable fun SetupScreen</ID>
+    <ID>ModifierMissing:SourcesScreen.kt:@Composable fun SourcesScreen</ID>
+    <ID>ModifierMissing:StoryCards.kt:@Composable fun CaughtUpCard</ID>
+    <ID>ModifierMissing:StoryScreen.kt:@Composable fun StoryScreen</ID>
+    <ID>ModifierMissing:ThreadScreen.kt:@Composable fun ThreadScreen</ID>
+    <ID>ModifierWithoutDefault:StoryCards.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:StoryScreen.kt:modifier: Modifier</ID>
+    <ID>ParameterNaming:FeedNavigation.kt:onSharedLinkHandled: () -&gt; Unit</ID>
+    <ID>UnstableCollections:ListsScreen.kt:List&lt;String&gt;</ID>
+    <ID>UnstableCollections:ThreadScreen.kt:List&lt;String&gt;</ID>
+    <ID>ViewModelForwarding:SourcesScreen.kt:SourceRow(source, viewModel, removable = false)</ID>
+    <ID>ViewModelForwarding:SourcesScreen.kt:SourceRow(source, viewModel, removable = true)</ID>
+  </CurrentIssues>
+</SmellBaseline>

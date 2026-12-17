@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ThreadBuilder.kt:ThreadBuilder$private fun threads: List&lt;MailThread&gt;</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:SourceRepository.kt:SourceRepository$val (feedUrl, kind, feed, pageIcon) = found</ID>
+    <ID>LongMethod:FeedRepository.kt:FeedRepository$internal suspend fun fetchSource: Boolean</ID>
+    <ID>MagicNumber:FeedRepository.kt:FeedRepository$4</ID>
+    <ID>MagicNumber:SourceRepository.kt:SourceRepository$120</ID>
+    <ID>ReturnCount:SourceRepository.kt:SourceRepository$private suspend fun resolve: Found?</ID>
+    <ID>SwallowedException:FeedRepository.kt:FeedRepository$e: FeedFormatException</ID>
+    <ID>TooManyFunctions:Daos.kt:ArticleDao</ID>
+    <ID>TooManyFunctions:FeedRepository.kt:FeedRepository</ID>
+    <ID>TooManyFunctions:SourceRepository.kt:SourceRepository</ID>
+  </CurrentIssues>
+</SmellBaseline>

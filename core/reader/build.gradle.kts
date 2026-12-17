@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 plugins {
-    alias(libs.plugins.feed.android.library)
+    alias(libs.plugins.pvot.android.library)
     alias(libs.plugins.kotlin.serialization)
 }
 
