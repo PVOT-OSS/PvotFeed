@@ -18,7 +18,7 @@ import org.prauga.feed.FeedApplication
 class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val container = (applicationContext as FeedApplication).container
-        if (!container.preferences.setupDone) return Result.success()
+        if (!container.preferences.isSetupDone()) return Result.success()
         container.feed.refresh()
         return Result.success()
     }

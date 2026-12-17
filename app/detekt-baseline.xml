@@ -6,7 +6,6 @@
     <ID>CyclomaticComplexMethod:SourcesScreen.kt:@Composable fun SourcesScreen</ID>
     <ID>CyclomaticComplexMethod:ThreadScreen.kt:private fun layout: List&lt;Part&gt;</ID>
     <ID>LambdaParameterEventTrailing:StoryScreen.kt:onClick: () -&gt; Unit</ID>
-    <ID>LongMethod:FeedNavigation.kt:@Composable fun FeedNavigation</ID>
     <ID>LongMethod:FeedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FeedScreen</ID>
     <ID>LongMethod:ReaderScreen.kt:@Composable fun ReaderScreen</ID>
     <ID>LongMethod:SettingsScreen.kt:@Composable fun AboutScreen</ID>

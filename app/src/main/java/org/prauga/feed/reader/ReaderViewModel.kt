@@ -44,6 +44,6 @@ class ReaderViewModel(
 
     fun changeText(step: Int) {
         val next = (textScale.value + step * 0.1f).coerceIn(0.8f, 1.6f)
-        preferences.setTextScale(next)
+        viewModelScope.launch { preferences.setTextScale(next) }
     }
 }

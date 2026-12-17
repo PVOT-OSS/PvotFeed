@@ -17,9 +17,9 @@ import org.prauga.feed.core.model.Region
 import org.prauga.feed.core.model.Topic
 
 data class SetupState(
-    val regions: Set<Region>,
-    val topics: Set<Topic>,
-    val count: Int,
+    val regions: Set<Region> = emptySet(),
+    val topics: Set<Topic> = emptySet(),
+    val count: Int = 0,
     val saving: Boolean = false,
 ) {
     val canStart: Boolean
@@ -31,22 +31,35 @@ class SetupViewModel(
     private val sources: SourceRepository,
     preferences: FeedPreferences,
 ) : ViewModel() {
-    private val _state =
-        MutableStateFlow(
-            preferences.regions.let { r ->
-                preferences.topics.let { t -> SetupState(r, t, packs.count(r, t)) }
-            }
-        )
+    private val _state = MutableStateFlow(SetupState())
     val state: StateFlow<SetupState> = _state.asStateFlow()
 
-    fun toggle(region: Region) = _state.update {
-        val regions = if (region in it.regions) it.regions - region else it.regions + region
-        it.copy(regions = regions, count = packs.count(regions, it.topics))
+    init {
+        viewModelScope.launch {
+            val regions = preferences.regions()
+            val topics = preferences.topics()
+            _state.update { SetupState(regions, topics, packs.count(regions, topics)) }
+        }
     }
 
-    fun toggle(topic: Topic) = _state.update {
-        val topics = if (topic in it.topics) it.topics - topic else it.topics + topic
-        it.copy(topics = topics, count = packs.count(it.regions, topics))
+    fun toggle(region: Region) {
+        val regions = _state.value.regions.let { if (region in it) it - region else it + region }
+        choose(regions, _state.value.topics)
+    }
+
+    fun toggle(topic: Topic) {
+        val topics = _state.value.topics.let { if (topic in it) it - topic else it + topic }
+        choose(_state.value.regions, topics)
+    }
+
+    private fun choose(regions: Set<Region>, topics: Set<Topic>) {
+        _state.update { it.copy(regions = regions, topics = topics) }
+        viewModelScope.launch {
+            val count = packs.count(regions, topics)
+            _state.update {
+                if (it.regions == regions && it.topics == topics) it.copy(count = count) else it
+            }
+        }
     }
 
     fun start(onDone: () -> Unit) {

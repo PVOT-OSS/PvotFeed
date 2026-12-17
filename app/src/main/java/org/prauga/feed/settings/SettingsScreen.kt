@@ -94,7 +94,9 @@ fun SettingsScreen(
                                             1
                                         else it
                                     },
-                            onSelect = { preferences.setTextScale(TEXT_SCALES[it]) },
+                            onSelect = {
+                                scope.launch { preferences.setTextScale(TEXT_SCALES[it]) }
+                            },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -105,7 +107,7 @@ fun SettingsScreen(
                         summary = stringResource(R.string.settings_refresh_summary),
                         checked = background,
                         onCheckedChange = {
-                            preferences.setBackgroundRefresh(it)
+                            scope.launch { preferences.setBackgroundRefresh(it) }
                             RefreshScheduler.apply(context, it)
                         },
                     )

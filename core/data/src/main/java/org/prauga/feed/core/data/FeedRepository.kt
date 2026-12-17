@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -92,11 +93,11 @@ class FeedRepository(
     suspend fun markRead(articleId: Long) =
         withContext(io) { db.articles().markRead(articleId, clock().toEpochMilli()) }
 
-    fun lastRefresh(): Instant? = preferences.lastRefresh
+    val lastRefresh: Flow<Instant?> = preferences.lastRefresh
 
     /** True when sources are due: never fetched, or the last refresh is older than [minAge]. */
-    fun isStale(minAge: Duration = MIN_AGE): Boolean {
-        val last = preferences.lastRefresh ?: return true
+    suspend fun isStale(minAge: Duration = MIN_AGE): Boolean {
+        val last = preferences.lastRefresh.first() ?: return true
         return Duration.between(last, clock()) > minAge
     }
 
@@ -141,7 +142,7 @@ class FeedRepository(
                     .awaitAll()
             }
             regroup()
-            preferences.lastRefresh = clock()
+            preferences.setLastRefresh(clock())
             _state.value = RefreshState(false, done.get(), due.size, failed.get())
             fillPictures()
             fillIcons()

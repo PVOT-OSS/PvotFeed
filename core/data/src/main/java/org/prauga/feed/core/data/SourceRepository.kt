@@ -96,9 +96,7 @@ class SourceRepository(
                         )
                     )
             }
-            preferences.regions = regions
-            preferences.topics = topics
-            preferences.setupDone = true
+            preferences.saveChoices(regions, topics)
         }
 
     /**

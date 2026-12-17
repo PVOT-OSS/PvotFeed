@@ -11,6 +11,8 @@ import coil3.disk.DiskCache
 import coil3.disk.directory
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.prauga.feed.refresh.RefreshScheduler
 
 class FeedApplication : Application(), SingletonImageLoader.Factory {
@@ -18,7 +20,12 @@ class FeedApplication : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
-        RefreshScheduler.apply(this, container.preferences.backgroundRefreshEnabled)
+        container.scope.launch {
+            RefreshScheduler.apply(
+                this@FeedApplication,
+                container.preferences.backgroundRefresh.first(),
+            )
+        }
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

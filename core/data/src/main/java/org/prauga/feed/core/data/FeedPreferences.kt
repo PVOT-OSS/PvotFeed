@@ -6,48 +6,71 @@ package org.prauga.feed.core.data
 import android.content.Context
 import android.content.SharedPreferences
 import java.time.Instant
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
 import org.prauga.feed.core.model.Region
 import org.prauga.feed.core.model.Topic
 
-class FeedPreferences(context: Context) {
+/**
+ * The reader's choices. SharedPreferences load from disk on first use, so every read is off Main.
+ */
+class FeedPreferences(
+    context: Context,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("feed", Context.MODE_PRIVATE)
 
-    var setupDone: Boolean
-        get() = prefs.getBoolean(SETUP_DONE, false)
-        set(value) = prefs.edit().putBoolean(SETUP_DONE, value).apply()
+    val setupDone: Flow<Boolean> = observe { getBoolean(SETUP_DONE, false) }
 
-    var regions: Set<Region>
-        get() =
-            prefs.getStringSet(REGIONS, null)?.mapNotNull { enumOrNull<Region>(it) }?.toSet()
-                ?: Region.entries.toSet()
-        set(value) = prefs.edit().putStringSet(REGIONS, value.map { it.name }.toSet()).apply()
-
-    var topics: Set<Topic>
-        get() =
-            prefs.getStringSet(TOPICS, null)?.mapNotNull { enumOrNull<Topic>(it) }?.toSet()
-                ?: setOf(Topic.TOP)
-        set(value) = prefs.edit().putStringSet(TOPICS, value.map { it.name }.toSet()).apply()
-
-    var lastRefresh: Instant?
-        get() = prefs.getLong(LAST_REFRESH, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
-        set(value) = prefs.edit().putLong(LAST_REFRESH, value?.toEpochMilli() ?: 0).apply()
+    val lastRefresh: Flow<Instant?> = observe {
+        getLong(LAST_REFRESH, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
+    }
 
     val textScale: Flow<Float> = observe { getFloat(TEXT_SCALE, 1f) }
 
-    fun setTextScale(value: Float) = prefs.edit().putFloat(TEXT_SCALE, value).apply()
-
     val backgroundRefresh: Flow<Boolean> = observe { getBoolean(BACKGROUND_REFRESH, true) }
 
-    val backgroundRefreshEnabled: Boolean
-        get() = prefs.getBoolean(BACKGROUND_REFRESH, true)
+    suspend fun isSetupDone(): Boolean = setupDone.first()
 
-    fun setBackgroundRefresh(value: Boolean) =
-        prefs.edit().putBoolean(BACKGROUND_REFRESH, value).apply()
+    suspend fun regions(): Set<Region> = read {
+        getStringSet(REGIONS, null)?.mapNotNull { enumOrNull<Region>(it) }?.toSet()
+            ?: Region.entries.toSet()
+    }
+
+    suspend fun topics(): Set<Topic> = read {
+        getStringSet(TOPICS, null)?.mapNotNull { enumOrNull<Topic>(it) }?.toSet()
+            ?: setOf(Topic.TOP)
+    }
+
+    suspend fun saveChoices(regions: Set<Region>, topics: Set<Topic>) = write {
+        putStringSet(REGIONS, regions.map { it.name }.toSet())
+        putStringSet(TOPICS, topics.map { it.name }.toSet())
+        putBoolean(SETUP_DONE, true)
+    }
+
+    suspend fun setLastRefresh(value: Instant) = write {
+        putLong(LAST_REFRESH, value.toEpochMilli())
+    }
+
+    suspend fun setTextScale(value: Float) = write { putFloat(TEXT_SCALE, value) }
+
+    suspend fun setBackgroundRefresh(value: Boolean) = write {
+        putBoolean(BACKGROUND_REFRESH, value)
+    }
+
+    private suspend fun <T> read(block: SharedPreferences.() -> T): T =
+        withContext(io) { prefs.block() }
+
+    private suspend fun write(block: SharedPreferences.Editor.() -> Unit) =
+        withContext(io) { prefs.edit().apply(block).apply() }
 
     private fun <T> observe(read: SharedPreferences.() -> T): Flow<T> = callbackFlow {
         trySend(prefs.read())
@@ -58,6 +81,7 @@ class FeedPreferences(context: Context) {
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
         .distinctUntilChanged()
+        .flowOn(io)
 
     private companion object {
         const val SETUP_DONE = "setup_done"

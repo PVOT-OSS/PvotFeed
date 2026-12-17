@@ -69,9 +69,10 @@ class FeedViewModel(
             }
         }
         viewModelScope.launch {
-            feed.state.collect { refresh ->
-                _state.update { it.copy(refresh = refresh, lastRefresh = feed.lastRefresh()) }
-            }
+            feed.state.collect { refresh -> _state.update { it.copy(refresh = refresh) } }
+        }
+        viewModelScope.launch {
+            feed.lastRefresh.collect { last -> _state.update { it.copy(lastRefresh = last) } }
         }
         viewModelScope.launch { _state.update { it.copy(hasSources = sources.hasSources()) } }
         viewModelScope.launch {
@@ -83,7 +84,9 @@ class FeedViewModel(
     }
 
     fun refreshIfStale() {
-        if (!feed.state.value.running && feed.isStale()) refresh(force = false)
+        viewModelScope.launch {
+            if (!feed.state.value.running && feed.isStale()) refresh(force = false)
+        }
     }
 
     fun refresh(force: Boolean = true) {

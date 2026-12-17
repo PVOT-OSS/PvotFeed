@@ -5,6 +5,9 @@ package org.prauga.feed
 
 import android.content.Context
 import android.util.Xml
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.prauga.feed.core.data.FeedPreferences
 import org.prauga.feed.core.data.FeedRepository
 import org.prauga.feed.core.data.ListsRepository
@@ -18,6 +21,7 @@ import org.prauga.feed.core.network.FeedHttp
 import org.prauga.feed.core.network.Fetcher
 
 class AppContainer(context: Context) {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val http = FeedHttp.client(FeedHttp.userAgent(BuildConfig.VERSION_NAME))
     private val database = FeedDatabase.create(context)
     private val fetcher = Fetcher(http)
