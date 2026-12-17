@@ -39,7 +39,7 @@ class ListsRepository(
                 val lists = sources.filter { it.kind == SourceKind.LIST.name && !it.muted }.associate { it.id to it.toModel() }
                 ThreadBuilder.build(rows.filter { it.sourceId in lists }, lists)
             }
-            .flowOn(kotlinx.coroutines.Dispatchers.Default)
+            .flowOn(Dispatchers.Default)
     }
 
     /** Threads with something unread, for the card on the news feed. */

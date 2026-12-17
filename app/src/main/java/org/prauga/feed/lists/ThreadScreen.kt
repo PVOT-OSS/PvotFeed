@@ -41,6 +41,7 @@ import com.prauga.pvot.designsystem.components.button.PvotButtonStyle
 import com.prauga.pvot.designsystem.components.progress.PvotLinearProgress
 import org.prauga.feed.R
 import org.prauga.feed.core.data.ListsRepository
+import org.prauga.feed.core.feeds.Mail
 import org.prauga.feed.core.model.MailMessage
 import org.prauga.feed.core.model.MailThread
 import org.prauga.feed.ui.SubScreen
@@ -112,7 +113,7 @@ private fun MessageCard(message: MailMessage, body: String?) {
                 )
                 Text(timeAgo(message.sentAt), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (message.depth == 0 || org.prauga.feed.core.feeds.Mail.subject(message.subject).part != null) {
+            if (message.depth == 0 || Mail.subject(message.subject).part != null) {
                 Text(message.subject, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (body != null) Body(body)

@@ -3,6 +3,7 @@
 
 package org.prauga.feed.core.reader
 
+import java.net.URI
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -181,7 +182,7 @@ object Extractor {
 
     private fun Element.absUrlOf(value: String): String? =
         try {
-            java.net.URI(baseUri()).resolve(value).toString()
+            URI(baseUri()).resolve(value).toString()
         } catch (_: Exception) {
             null
         }

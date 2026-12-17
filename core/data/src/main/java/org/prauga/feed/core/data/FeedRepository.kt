@@ -32,6 +32,7 @@ import org.prauga.feed.core.feeds.FeedLinks
 import org.prauga.feed.core.feeds.FeedParser
 import org.prauga.feed.core.feeds.ParsedFeed
 import org.prauga.feed.core.model.SourceKind
+import org.prauga.feed.core.model.Story
 import org.prauga.feed.core.model.Topic
 import org.prauga.feed.core.network.FetchResult
 import org.prauga.feed.core.network.Fetcher
@@ -74,7 +75,7 @@ class FeedRepository(
             .flowOn(Dispatchers.Default)
     }
 
-    fun observeStory(key: Long): Flow<org.prauga.feed.core.model.Story?> =
+    fun observeStory(key: Long): Flow<Story?> =
         observeFeed().map { snapshot ->
             (snapshot.fresh + snapshot.earlier).firstOrNull { story ->
                 story.id == key || story.articles.any { it.article.id == key }
