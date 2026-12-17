@@ -79,10 +79,8 @@ class ReaderRepository(
             val extracted =
                 fromFeed
                     ?: when (val page = fetcher.get(article.url, accept = Fetcher.PAGE_ACCEPT)) {
-                        is FetchResult.Body -> runCatching {
-                                Extractor.extract(page.bytes.decodeToString(), page.finalUrl)
-                            }
-                                .getOrNull()
+                        is FetchResult.Body ->
+                            Extractor.extract(page.bytes.decodeToString(), page.finalUrl)
                         is FetchResult.Failed ->
                             return@withContext ReaderContent.SummaryOnly(page.reason)
                         FetchResult.NotModified -> null

@@ -108,12 +108,17 @@ class SourceRepository(
     suspend fun add(input: String): AddResult =
         withContext(io) {
             val url = FeedLinks.normalise(input) ?: return@withContext AddResult.NotALink
-            val found = resolve(url) ?: return@withContext lastFailure ?: AddResult.NoFeed
-            val (feedUrl, kind, feed, pageIcon) = found
+            val found =
+                when (val resolved = resolve(url)) {
+                    is Resolved.Found -> resolved
+                    is Resolved.Failed -> return@withContext resolved.result
+                }
+            val feedUrl = found.feedUrl
+            val feed = found.feed
             db.sources().byFeedUrl(feedUrl)?.let {
                 return@withContext AddResult.AlreadyAdded(it.toModel())
             }
-            val isList = feed.mailingList != null || kind == SourceKind.LIST
+            val isList = feed.mailingList != null || found.kind == SourceKind.LIST
             val entity =
                 SourceEntity(
                     feedUrl = feedUrl,
@@ -121,9 +126,9 @@ class SourceRepository(
                         (if (isList) listName(feed) else feed.title)
                             .ifBlank { FeedLinks.host(url) }
                             .take(120),
-                    kind = (if (isList) SourceKind.LIST else kind).name,
+                    kind = (if (isList) SourceKind.LIST else found.kind).name,
                     siteUrl = feed.siteUrl ?: url,
-                    iconUrl = pageIcon ?: feed.iconUrl,
+                    iconUrl = found.icon ?: feed.iconUrl,
                     addedAt = clock().toEpochMilli(),
                 )
             val id = db.sources().insert(entity)
@@ -140,56 +145,59 @@ class SourceRepository(
             AddResult.Added(stored.toModel())
         }
 
-    private data class Found(
-        val feedUrl: String,
-        val kind: SourceKind,
-        val feed: ParsedFeed,
-        val icon: String?,
-    )
+    private sealed interface Resolved {
+        data class Found(
+            val feedUrl: String,
+            val kind: SourceKind,
+            val feed: ParsedFeed,
+            val icon: String?,
+        ) : Resolved
 
-    private var lastFailure: AddResult? = null
+        data class Failed(val result: AddResult) : Resolved
+    }
 
-    private suspend fun resolve(url: String): Found? {
-        lastFailure = null
-        val kind = FeedLinks.kindOf(url)
-        for (candidate in FeedLinks.direct(url)) {
-            tryFeed(candidate.url)?.let {
-                return Found(it.first, candidate.kind, it.second, null)
-            }
-        }
-        when (val page = fetcher.get(url)) {
-            is FetchResult.Body -> {
-                val asFeed = runCatching { parser.parse(page.bytes, page.finalUrl) }.getOrNull()
-                if (asFeed != null && asFeed.items.isNotEmpty())
-                    return Found(url, kind, asFeed, null)
-                val html = page.bytes.decodeToString()
-                val icon = runCatching { Extractor.meta(html, page.finalUrl).iconUrl }.getOrNull()
-                val candidates =
-                    FeedLinks.discover(html, page.finalUrl) + FeedLinks.guesses(page.finalUrl)
-                for (candidate in candidates.distinctBy { it.url }.take(MAX_TRIES)) {
-                    tryFeed(candidate.url)?.let {
-                        return Found(it.first, FeedLinks.kindOf(page.finalUrl), it.second, icon)
-                    }
+    private suspend fun resolve(url: String): Resolved {
+        val direct =
+            FeedLinks.direct(url).firstNotNullOfOrNull { candidate ->
+                tryFeed(candidate.url)?.let {
+                    Resolved.Found(it.first, candidate.kind, it.second, null)
                 }
             }
-            is FetchResult.Failed -> {
-                lastFailure = AddResult.Unreachable(page.reason)
-                return null
+        return direct
+            ?: when (val page = fetcher.get(url)) {
+                is FetchResult.Body -> fromPage(url, page)
+                is FetchResult.Failed -> Resolved.Failed(AddResult.Unreachable(page.reason))
+                FetchResult.NotModified -> Resolved.Failed(AddResult.NoFeed)
             }
-            FetchResult.NotModified -> Unit
-        }
-        return null
+    }
+
+    private suspend fun fromPage(url: String, page: FetchResult.Body): Resolved {
+        val asFeed = parseOrNull(page)
+        if (asFeed != null && asFeed.items.isNotEmpty())
+            return Resolved.Found(url, FeedLinks.kindOf(url), asFeed, null)
+        val html = page.bytes.decodeToString()
+        val icon = Extractor.meta(html, page.finalUrl).iconUrl
+        val candidates =
+            (FeedLinks.discover(html, page.finalUrl) + FeedLinks.guesses(page.finalUrl))
+                .distinctBy { it.url }
+                .take(MAX_TRIES)
+        val found = candidates.firstNotNullOfOrNull { tryFeed(it.url) }
+        return found?.let {
+            Resolved.Found(it.first, FeedLinks.kindOf(page.finalUrl), it.second, icon)
+        } ?: Resolved.Failed(AddResult.NoFeed)
     }
 
     private suspend fun tryFeed(url: String): Pair<String, ParsedFeed>? {
         val result = fetcher.get(url) as? FetchResult.Body ?: return null
-        return try {
-            val feed = parser.parse(result.bytes, result.finalUrl)
-            url to feed
+        return parseOrNull(result)?.let { url to it }
+    }
+
+    private fun parseOrNull(body: FetchResult.Body): ParsedFeed? =
+        try {
+            parser.parse(body.bytes, body.finalUrl)
         } catch (_: FeedFormatException) {
             null
         }
-    }
 
     suspend fun exportOpml(): String =
         withContext(io) {

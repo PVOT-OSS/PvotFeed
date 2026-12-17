@@ -23,18 +23,14 @@ class FeedPreferences(context: Context) {
 
     var regions: Set<Region>
         get() =
-            prefs
-                .getStringSet(REGIONS, null)
-                ?.mapNotNull { runCatching { Region.valueOf(it) }.getOrNull() }
-                ?.toSet() ?: Region.entries.toSet()
+            prefs.getStringSet(REGIONS, null)?.mapNotNull { enumOrNull<Region>(it) }?.toSet()
+                ?: Region.entries.toSet()
         set(value) = prefs.edit().putStringSet(REGIONS, value.map { it.name }.toSet()).apply()
 
     var topics: Set<Topic>
         get() =
-            prefs
-                .getStringSet(TOPICS, null)
-                ?.mapNotNull { runCatching { Topic.valueOf(it) }.getOrNull() }
-                ?.toSet() ?: setOf(Topic.TOP)
+            prefs.getStringSet(TOPICS, null)?.mapNotNull { enumOrNull<Topic>(it) }?.toSet()
+                ?: setOf(Topic.TOP)
         set(value) = prefs.edit().putStringSet(TOPICS, value.map { it.name }.toSet()).apply()
 
     var lastRefresh: Instant?

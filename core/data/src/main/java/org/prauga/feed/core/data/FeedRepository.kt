@@ -6,6 +6,7 @@ package org.prauga.feed.core.data
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -117,7 +118,7 @@ class FeedRepository(
             val done = AtomicInteger()
             val failed = AtomicInteger()
             val gate = Semaphore(PARALLEL)
-            var lastGroup = System.nanoTime()
+            val lastGroup = AtomicLong(System.nanoTime())
             coroutineScope {
                 due.map { source ->
                         async {
@@ -126,9 +127,13 @@ class FeedRepository(
                             }
                             val n = done.incrementAndGet()
                             _state.value = RefreshState(true, n, due.size, failed.get())
-                            val elapsed = (System.nanoTime() - lastGroup) / 1_000_000
-                            if (elapsed > REGROUP_EVERY_MS || n == due.size / 4) {
-                                lastGroup = System.nanoTime()
+                            val last = lastGroup.get()
+                            val now = System.nanoTime()
+                            val elapsed = (now - last) / 1_000_000
+                            if (
+                                (elapsed > REGROUP_EVERY_MS || n == due.size / 4) &&
+                                    lastGroup.compareAndSet(last, now)
+                            ) {
                                 launch { regroup() }
                             }
                         }
@@ -287,10 +292,7 @@ class FeedRepository(
                         val page = fetcher.get(article.url, accept = Fetcher.PAGE_ACCEPT)
                         val image =
                             (page as? FetchResult.Body)?.let {
-                                runCatching {
-                                    Extractor.meta(it.bytes.decodeToString(), it.finalUrl).imageUrl
-                                }
-                                    .getOrNull()
+                                Extractor.meta(it.bytes.decodeToString(), it.finalUrl).imageUrl
                             }
                         db.articles().setImage(article.id, image)
                     }
@@ -316,10 +318,7 @@ class FeedRepository(
                         val page = fetcher.get(root, accept = Fetcher.PAGE_ACCEPT)
                         val icon =
                             (page as? FetchResult.Body)?.let {
-                                runCatching {
-                                    Extractor.meta(it.bytes.decodeToString(), it.finalUrl).iconUrl
-                                }
-                                    .getOrNull()
+                                Extractor.meta(it.bytes.decodeToString(), it.finalUrl).iconUrl
                             }
                         val fresh = db.sources().byId(source.id) ?: return@withPermit
                         db.sources()

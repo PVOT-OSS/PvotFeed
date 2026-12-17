@@ -17,11 +17,11 @@ internal fun SourceEntity.toModel() =
         id = id,
         feedUrl = feedUrl,
         title = title,
-        kind = runCatching { SourceKind.valueOf(kind) }.getOrDefault(SourceKind.WEB),
+        kind = enumOrNull<SourceKind>(kind) ?: SourceKind.WEB,
         siteUrl = siteUrl,
         iconUrl = iconUrl,
-        region = region?.let { runCatching { Region.valueOf(it) }.getOrNull() },
-        topic = topic?.let { runCatching { Topic.valueOf(it) }.getOrNull() },
+        region = region?.let { enumOrNull<Region>(it) },
+        topic = topic?.let { enumOrNull<Topic>(it) },
         fromPack = fromPack,
         muted = muted,
         addedAt = Instant.ofEpochMilli(addedAt),
@@ -42,3 +42,7 @@ internal fun ArticleRow.toModel() =
         seen = seenAt != null,
         read = readAt != null,
     )
+
+/** Stored enum names outlive enum constants; an unknown name reads as null instead of failing. */
+internal inline fun <reified E : Enum<E>> enumOrNull(name: String): E? =
+    enumValues<E>().firstOrNull { it.name == name }
