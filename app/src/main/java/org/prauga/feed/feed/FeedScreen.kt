@@ -36,6 +36,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -411,7 +412,7 @@ private fun NewStoriesPill(count: Int, onClick: () -> Unit) {
         color = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         shadowElevation = 6.dp,
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier.minimumInteractiveComponentSize().clickable(onClick = onClick),
     ) {
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 10.dp),

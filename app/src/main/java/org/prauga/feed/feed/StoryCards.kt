@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -177,6 +178,7 @@ private fun Outlets(story: Story, onMenu: () -> Unit) {
             painterResource(R.drawable.ic_more),
             stringResource(R.string.story_menu),
             onMenu,
+            modifier = Modifier.minimumInteractiveComponentSize(),
             size = 32.dp,
             colors = PvotIconButtonDefaults.plainColors(),
         )
