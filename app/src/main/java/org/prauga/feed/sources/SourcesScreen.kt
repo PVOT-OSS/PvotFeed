@@ -189,12 +189,13 @@ private fun SourceRow(source: Source, viewModel: SourcesViewModel, removable: Bo
             source.topic?.let { stringResource(it.label) },
             kind,
         )
+    val error = source.lastError
+    val success = source.lastSuccessAt
     val status =
         when {
             source.muted -> stringResource(R.string.sources_hidden)
-            source.lastError != null -> stringResource(R.string.sources_failing, source.lastError!!)
-            source.lastSuccessAt != null ->
-                stringResource(R.string.sources_updated, timeAgo(source.lastSuccessAt!!))
+            error != null -> stringResource(R.string.sources_failing, error)
+            success != null -> stringResource(R.string.sources_updated, timeAgo(success))
             else -> stringResource(R.string.sources_waiting)
         }
     PvotListRow(

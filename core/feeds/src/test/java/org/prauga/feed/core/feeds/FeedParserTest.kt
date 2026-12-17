@@ -13,7 +13,7 @@ class FeedParserTest {
     private val parser = FeedParser { KXmlParser() }
 
     private fun fixture(name: String) =
-        javaClass.classLoader!!.getResource("fixtures/$name")!!.readBytes()
+        requireNotNull(javaClass.getResource("/fixtures/$name")) { "No fixture $name" }.readBytes()
 
     @Test
     fun rss2() {

@@ -69,7 +69,9 @@ internal object ThreadBuilder {
     private fun thread(key: String, group: List<ArticleRow>, source: Source): MailThread {
         val byGuid = group.associateBy { it.guid }
         val children =
-            group.filter { it.replyTo != null && it.replyTo in byGuid }.groupBy { it.replyTo!! }
+            group
+                .mapNotNull { row -> row.replyTo?.takeIf { it in byGuid }?.let { it to row } }
+                .groupBy({ it.first }, { it.second })
         val roots =
             group.filter { it.replyTo == null || it.replyTo !in byGuid }.sortedBy { it.publishedAt }
         val ordered = ArrayList<MailMessage>(group.size)
