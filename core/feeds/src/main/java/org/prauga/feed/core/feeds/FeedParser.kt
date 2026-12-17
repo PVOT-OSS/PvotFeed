@@ -236,7 +236,8 @@ class FeedParser(private val newParser: () -> XmlPullParser) {
                     "name" -> if (author == null) author = p.textContent().trim()
                     "published" -> published = p.textContent()
                     "updated" -> updated = p.textContent()
-                    "in-reply-to" -> if (p.namespace == THREAD) replyTo = p.getAttributeValue(null, "ref")
+                    "in-reply-to" ->
+                        if (p.namespace == THREAD) replyTo = p.getAttributeValue(null, "ref")
                 }
             }
             val resolved = resolve(link, url)
@@ -335,7 +336,10 @@ class FeedParser(private val newParser: () -> XmlPullParser) {
         fun JsonObject.string(key: String): String? =
             (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 
-        /** Some feeds put the URL slug in the title: "zakir-naik-irf-ban" becomes "Zakir naik irf ban". */
+        /**
+         * Some feeds put the URL slug in the title: "zakir-naik-irf-ban" becomes "Zakir naik irf
+         * ban".
+         */
         fun readable(title: String): String {
             if (' ' in title || !(title.contains('-') || title.contains('_'))) return title
             return title.replace(Regex("[-_]+"), " ").trim().replaceFirstChar { it.uppercase() }
@@ -375,10 +379,12 @@ class FeedParser(private val newParser: () -> XmlPullParser) {
             author: String?,
             date: String?,
         ): ParsedItem {
-            val summary = Html.text(summaryHtml).let {
-                if (it.length > SUMMARY_LIMIT) it.take(SUMMARY_LIMIT).substringBeforeLast(' ') + "…"
-                else it
-            }
+            val summary =
+                Html.text(summaryHtml).let {
+                    if (it.length > SUMMARY_LIMIT)
+                        it.take(SUMMARY_LIMIT).substringBeforeLast(' ') + "…"
+                    else it
+                }
             return ParsedItem(
                 id = id.trim(),
                 url = LinkCleaner.clean(url),

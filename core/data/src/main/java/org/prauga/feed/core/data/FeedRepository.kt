@@ -100,62 +100,76 @@ class FeedRepository(
     }
 
     /**
-     * Fetches every due source, stores new articles and regroups stories as results come in.
-     * With [force], sources are fetched even if they were fetched a moment ago.
+     * Fetches every due source, stores new articles and regroups stories as results come in. With
+     * [force], sources are fetched even if they were fetched a moment ago.
      */
-    suspend fun refresh(force: Boolean = false): RefreshState =
-        refreshLock.withLock {
-            withContext(io) {
-                val now = clock()
-                val due =
-                    db.sources().all().filter { !it.muted && (force || isDue(it, now)) }.sortedWith(
+    suspend fun refresh(force: Boolean = false): RefreshState = refreshLock.withLock {
+        withContext(io) {
+            val now = clock()
+            val due =
+                db.sources()
+                    .all()
+                    .filter { !it.muted && (force || isDue(it, now)) }
+                    .sortedWith(
                         compareBy<SourceEntity>({ it.topic != Topic.TOP.name }, { it.fromPack })
                     )
-                _state.value = RefreshState(running = true, total = due.size)
-                val done = AtomicInteger()
-                val failed = AtomicInteger()
-                val gate = Semaphore(PARALLEL)
-                var lastGroup = System.nanoTime()
-                coroutineScope {
-                    due.map { source ->
-                            async {
-                                gate.withPermit {
-                                    if (!fetchSource(source)) failed.incrementAndGet()
-                                }
-                                val n = done.incrementAndGet()
-                                _state.value =
-                                    RefreshState(true, n, due.size, failed.get())
-                                val elapsed = (System.nanoTime() - lastGroup) / 1_000_000
-                                if (elapsed > REGROUP_EVERY_MS || n == due.size / 4) {
-                                    lastGroup = System.nanoTime()
-                                    launch { regroup() }
-                                }
+            _state.value = RefreshState(running = true, total = due.size)
+            val done = AtomicInteger()
+            val failed = AtomicInteger()
+            val gate = Semaphore(PARALLEL)
+            var lastGroup = System.nanoTime()
+            coroutineScope {
+                due.map { source ->
+                        async {
+                            gate.withPermit {
+                                if (!fetchSource(source)) failed.incrementAndGet()
+                            }
+                            val n = done.incrementAndGet()
+                            _state.value = RefreshState(true, n, due.size, failed.get())
+                            val elapsed = (System.nanoTime() - lastGroup) / 1_000_000
+                            if (elapsed > REGROUP_EVERY_MS || n == due.size / 4) {
+                                lastGroup = System.nanoTime()
+                                launch { regroup() }
                             }
                         }
-                        .awaitAll()
-                }
-                regroup()
-                preferences.lastRefresh = clock()
-                _state.value = RefreshState(false, done.get(), due.size, failed.get())
-                fillPictures()
-                fillIcons()
-                db.articles().deleteOlderThan(clock().minus(KEEP).toEpochMilli())
-                _state.value
+                    }
+                    .awaitAll()
             }
+            regroup()
+            preferences.lastRefresh = clock()
+            _state.value = RefreshState(false, done.get(), due.size, failed.get())
+            fillPictures()
+            fillIcons()
+            db.articles().deleteOlderThan(clock().minus(KEEP).toEpochMilli())
+            _state.value
         }
+    }
 
     /** Fetches and stores one source; returns false when it failed. */
     internal suspend fun fetchSource(source: SourceEntity): Boolean {
         val now = clock().toEpochMilli()
         return when (val result = fetcher.get(source.feedUrl, source.etag, source.lastModified)) {
             FetchResult.NotModified -> {
-                db.sources().update(source.copy(lastFetchedAt = now, lastSuccessAt = now, failures = 0, lastError = null))
+                db.sources()
+                    .update(
+                        source.copy(
+                            lastFetchedAt = now,
+                            lastSuccessAt = now,
+                            failures = 0,
+                            lastError = null,
+                        )
+                    )
                 true
             }
             is FetchResult.Failed -> {
-                db.sources().update(
-                    source.copy(lastFetchedAt = now, failures = source.failures + 1, lastError = result.reason)
-                )
+                db.sources()
+                    .update(
+                        source.copy(
+                            lastFetchedAt = now,
+                            failures = source.failures + 1,
+                            lastError = result.reason,
+                        )
+                    )
                 false
             }
             is FetchResult.Body -> {
@@ -163,30 +177,36 @@ class FeedRepository(
                     try {
                         parser.parse(result.bytes, result.finalUrl)
                     } catch (e: FeedFormatException) {
-                        db.sources().update(
-                            source.copy(
-                                lastFetchedAt = now,
-                                failures = source.failures + 1,
-                                lastError = "Not a feed",
+                        db.sources()
+                            .update(
+                                source.copy(
+                                    lastFetchedAt = now,
+                                    failures = source.failures + 1,
+                                    lastError = "Not a feed",
+                                )
                             )
-                        )
                         return false
                     }
                 store(source, feed)
-                db.sources().update(
-                    source.copy(
-                        etag = result.etag,
-                        lastModified = result.lastModified,
-                        lastFetchedAt = now,
-                        lastSuccessAt = now,
-                        failures = 0,
-                        lastError = null,
-                        iconUrl = source.iconUrl ?: feed.iconUrl,
-                        siteUrl = source.siteUrl ?: feed.siteUrl,
-                        kind = if (feed.mailingList != null) SourceKind.LIST.name else source.kind,
-                        title = if (feed.mailingList != null && source.kind != SourceKind.LIST.name) listName(feed) else source.title,
+                db.sources()
+                    .update(
+                        source.copy(
+                            etag = result.etag,
+                            lastModified = result.lastModified,
+                            lastFetchedAt = now,
+                            lastSuccessAt = now,
+                            failures = 0,
+                            lastError = null,
+                            iconUrl = source.iconUrl ?: feed.iconUrl,
+                            siteUrl = source.siteUrl ?: feed.siteUrl,
+                            kind =
+                                if (feed.mailingList != null) SourceKind.LIST.name else source.kind,
+                            title =
+                                if (feed.mailingList != null && source.kind != SourceKind.LIST.name)
+                                    listName(feed)
+                                else source.title,
+                        )
                     )
-                )
                 true
             }
         }
@@ -218,22 +238,31 @@ class FeedRepository(
     }
 
     /** Recomputes which articles belong together over the recent window. */
-    suspend fun regroup() =
-        groupLock.withLock {
-            withContext(Dispatchers.Default) {
-                val since = clock().minus(GROUP_WINDOW).toEpochMilli()
-                val lists = db.sources().all().filter { it.kind == SourceKind.LIST.name }.map { it.id }.toSet()
-                val rows = db.articles().since(since).filter { it.sourceId !in lists }
-                val keys =
-                    grouper.group(
-                        rows.map {
-                            GroupInput(it.id, it.sourceId, it.title, it.summary, Instant.ofEpochMilli(it.publishedAt))
-                        }
-                    )
-                val changed = rows.filter { keys[it.id] != it.storyKey }.associate { it.id to keys.getValue(it.id) }
-                if (changed.isNotEmpty()) db.articles().setStoryKeys(changed)
-            }
+    suspend fun regroup() = groupLock.withLock {
+        withContext(Dispatchers.Default) {
+            val since = clock().minus(GROUP_WINDOW).toEpochMilli()
+            val lists =
+                db.sources().all().filter { it.kind == SourceKind.LIST.name }.map { it.id }.toSet()
+            val rows = db.articles().since(since).filter { it.sourceId !in lists }
+            val keys =
+                grouper.group(
+                    rows.map {
+                        GroupInput(
+                            it.id,
+                            it.sourceId,
+                            it.title,
+                            it.summary,
+                            Instant.ofEpochMilli(it.publishedAt),
+                        )
+                    }
+                )
+            val changed =
+                rows
+                    .filter { keys[it.id] != it.storyKey }
+                    .associate { it.id to keys.getValue(it.id) }
+            if (changed.isNotEmpty()) db.articles().setStoryKeys(changed)
         }
+    }
 
     /**
      * Many feeds carry no pictures. For the top stories without one, reads the lead article's page
@@ -258,7 +287,10 @@ class FeedRepository(
                         val page = fetcher.get(article.url, accept = Fetcher.PAGE_ACCEPT)
                         val image =
                             (page as? FetchResult.Body)?.let {
-                                runCatching { Extractor.meta(it.bytes.decodeToString(), it.finalUrl).imageUrl }.getOrNull()
+                                runCatching {
+                                    Extractor.meta(it.bytes.decodeToString(), it.finalUrl).imageUrl
+                                }
+                                    .getOrNull()
                             }
                         db.articles().setImage(article.id, image)
                     }
@@ -272,7 +304,9 @@ class FeedRepository(
         val gate = Semaphore(4)
         db.sources()
             .all()
-            .filter { !it.iconChecked && it.lastSuccessAt != null && it.kind != SourceKind.LIST.name }
+            .filter {
+                !it.iconChecked && it.lastSuccessAt != null && it.kind != SourceKind.LIST.name
+            }
             .take(MAX_ICONS)
             .map { source ->
                 async {
@@ -282,15 +316,19 @@ class FeedRepository(
                         val page = fetcher.get(root, accept = Fetcher.PAGE_ACCEPT)
                         val icon =
                             (page as? FetchResult.Body)?.let {
-                                runCatching { Extractor.meta(it.bytes.decodeToString(), it.finalUrl).iconUrl }.getOrNull()
+                                runCatching {
+                                    Extractor.meta(it.bytes.decodeToString(), it.finalUrl).iconUrl
+                                }
+                                    .getOrNull()
                             }
                         val fresh = db.sources().byId(source.id) ?: return@withPermit
-                        db.sources().update(
-                            fresh.copy(
-                                iconUrl = icon ?: fresh.iconUrl ?: FeedLinks.iconFor(root),
-                                iconChecked = true,
+                        db.sources()
+                            .update(
+                                fresh.copy(
+                                    iconUrl = icon ?: fresh.iconUrl ?: FeedLinks.iconFor(root),
+                                    iconChecked = true,
+                                )
                             )
-                        )
                     }
                 }
             }
@@ -301,7 +339,9 @@ class FeedRepository(
         val last = source.lastFetchedAt ?: return true
         val wait =
             if (source.failures == 0) MIN_AGE
-            else MIN_AGE.multipliedBy(1L shl source.failures.coerceAtMost(5)).coerceAtMost(MAX_BACKOFF)
+            else
+                MIN_AGE.multipliedBy(1L shl source.failures.coerceAtMost(5))
+                    .coerceAtMost(MAX_BACKOFF)
         return Duration.between(Instant.ofEpochMilli(last), now) >= wait
     }
 

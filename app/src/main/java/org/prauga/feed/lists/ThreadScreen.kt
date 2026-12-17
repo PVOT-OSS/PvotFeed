@@ -53,7 +53,8 @@ import org.prauga.feed.ui.timeAgo
 fun ThreadScreen(threadKey: String, messageId: Long, lists: ListsRepository, onBack: () -> Unit) {
     val threads by remember { lists.observeThreads() }.collectAsState(initial = emptyList())
     val thread: MailThread? =
-        threads.firstOrNull { it.key == threadKey } ?: threads.firstOrNull { t -> t.messages.any { it.id == messageId } }
+        threads.firstOrNull { it.key == threadKey }
+            ?: threads.firstOrNull { t -> t.messages.any { it.id == messageId } }
     var loading by remember { mutableStateOf(true) }
     var bodies by remember { mutableStateOf(emptyMap<Long, String>()) }
     val context = LocalContext.current
@@ -74,13 +75,29 @@ fun ThreadScreen(threadKey: String, messageId: Long, lists: ListsRepository, onB
         val t = thread ?: return@SubScreen
         item(key = "head") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Tags(t.tags, t.parts)
-                    Text(t.list.title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        t.list.title,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                Text(t.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    t.title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
                 if (loading) {
-                    Text(stringResource(R.string.lists_loading_thread), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        stringResource(R.string.lists_loading_thread),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     PvotLinearProgress(progress = { 0.5f }, modifier = Modifier.fillMaxWidth())
                 }
             }
@@ -111,10 +128,18 @@ private fun MessageCard(message: MailMessage, body: String?) {
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
-                Text(timeAgo(message.sentAt), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    timeAgo(message.sentAt),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if (message.depth == 0 || Mail.subject(message.subject).part != null) {
-                Text(message.subject, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    message.subject,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if (body != null) Body(body)
         }
@@ -136,7 +161,11 @@ private fun Body(text: String) {
             if (block.quoted && block.lines.size > 3) QuoteBlock(visible) else Lines(visible)
         }
         if (!expanded) {
-            PvotButton(stringResource(R.string.lists_show_more), onClick = { expanded = true }, style = PvotButtonStyle.Text)
+            PvotButton(
+                stringResource(R.string.lists_show_more),
+                onClick = { expanded = true },
+                style = PvotButtonStyle.Text,
+            )
         }
     }
 }
@@ -145,7 +174,12 @@ private fun Body(text: String) {
 private fun QuoteBlock(lines: List<String>) {
     var open by rememberSaveable(lines) { mutableStateOf(false) }
     if (open) Lines(lines)
-    else PvotButton(stringResource(R.string.lists_show_quote), onClick = { open = true }, style = PvotButtonStyle.Text)
+    else
+        PvotButton(
+            stringResource(R.string.lists_show_quote),
+            onClick = { open = true },
+            style = PvotButtonStyle.Text,
+        )
 }
 
 @Composable
@@ -158,7 +192,9 @@ private fun Lines(lines: List<String>) {
                         Text(
                             part.text,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (part.quoted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                            color =
+                                if (part.quoted) MaterialTheme.colorScheme.onSurfaceVariant
+                                else MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 is Part.Code -> Code(part.lines, part.patch)
@@ -179,7 +215,9 @@ private fun Code(lines: List<String>, patch: Boolean) {
                 when {
                     line.startsWith(">") -> colors.onSurfaceVariant
                     !patch -> colors.onSurface
-                    line.startsWith("+++") || line.startsWith("---") || line.startsWith("diff --git") -> colors.onSurface
+                    line.startsWith("+++") ||
+                        line.startsWith("---") ||
+                        line.startsWith("diff --git") -> colors.onSurface
                     line.startsWith("+") -> added
                     line.startsWith("-") -> removed
                     line.startsWith("@@") -> colors.primary
@@ -194,7 +232,12 @@ private fun Code(lines: List<String>, patch: Boolean) {
             Text(
                 annotated,
                 softWrap = false,
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 16.sp),
+                style =
+                    MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                    ),
             )
         }
     }

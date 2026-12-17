@@ -18,15 +18,17 @@ object Html {
     fun firstImage(html: String?, baseUrl: String?): String? {
         if (html.isNullOrBlank() || "<img" !in html) return null
         val doc: Document = Jsoup.parse(html, baseUrl.orEmpty())
-        return doc.select("img[src]").firstOrNull { img ->
-            val w = img.attr("width").toIntOrNull()
-            val h = img.attr("height").toIntOrNull()
-            val src = img.absUrl("src").ifEmpty { img.attr("src") }
-            (w == null || w > 60) &&
-                (h == null || h > 60) &&
-                src.startsWith("http") &&
-                !src.contains("feedburner", ignoreCase = true) &&
-                !src.contains("pixel", ignoreCase = true)
-        }?.let { it.absUrl("src").ifEmpty { it.attr("src") } }
+        return doc.select("img[src]")
+            .firstOrNull { img ->
+                val w = img.attr("width").toIntOrNull()
+                val h = img.attr("height").toIntOrNull()
+                val src = img.absUrl("src").ifEmpty { img.attr("src") }
+                (w == null || w > 60) &&
+                    (h == null || h > 60) &&
+                    src.startsWith("http") &&
+                    !src.contains("feedburner", ignoreCase = true) &&
+                    !src.contains("pixel", ignoreCase = true)
+            }
+            ?.let { it.absUrl("src").ifEmpty { it.attr("src") } }
     }
 }

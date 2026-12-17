@@ -74,11 +74,9 @@ import com.prauga.pvot.designsystem.navigation.PvotTopBar
 import com.prauga.pvot.designsystem.navigation.PvotTopBarAction
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.prauga.feed.R
-import org.prauga.feed.core.model.Source
 import org.prauga.feed.core.model.Story
 import org.prauga.feed.ui.SourceIcon
 import org.prauga.feed.ui.openLink
@@ -108,25 +106,41 @@ fun FeedScreen(
         onStopOrDispose {}
     }
 
-    val compact by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 } }
+    val compact by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0
+        }
+    }
 
     // Stories scrolled past count as seen; the end of the list means everything was seen.
     LaunchedEffect(listState, state.stories) {
-        snapshotFlow { listState.firstVisibleItemIndex to listState.layoutInfo.visibleItemsInfo.lastOrNull()?.key }
+        snapshotFlow {
+            listState.firstVisibleItemIndex to
+                listState.layoutInfo.visibleItemsInfo.lastOrNull()?.key
+        }
             .distinctUntilChanged()
             .collect { (first, lastKey) ->
                 if (first > 1) viewModel.startedReading()
                 val passed = state.stories.take((first - STORY_OFFSET).coerceAtLeast(0))
                 if (passed.isNotEmpty()) viewModel.seen(passed)
-                if (lastKey == CAUGHT_UP && state.stories.isNotEmpty()) viewModel.seen(state.stories)
+                if (lastKey == CAUGHT_UP && state.stories.isNotEmpty())
+                    viewModel.seen(state.stories)
             }
     }
 
     PvotScreenScaffold(
         topBar = {
             PvotTopBar(stringResource(R.string.app_name), compact = compact) {
-                PvotTopBarAction(painterResource(R.drawable.ic_rss), stringResource(R.string.sources), onOpenSources)
-                PvotTopBarAction(painterResource(R.drawable.ic_settings), stringResource(R.string.settings), onOpenSettings)
+                PvotTopBarAction(
+                    painterResource(R.drawable.ic_rss),
+                    stringResource(R.string.sources),
+                    onOpenSources,
+                )
+                PvotTopBarAction(
+                    painterResource(R.drawable.ic_settings),
+                    stringResource(R.string.settings),
+                    onOpenSettings,
+                )
             }
         },
         snackbarHost = { PvotSnackbarHost(snackbar) },
@@ -150,7 +164,9 @@ fun FeedScreen(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 item(key = HEADER) { Header(state) }
-                state.listsUnread?.let { unread -> item(key = LISTS) { ListsCard(unread, onOpenLists) } }
+                state.listsUnread?.let { unread ->
+                    item(key = LISTS) { ListsCard(unread, onOpenLists) }
+                }
                 when {
                     !state.hasSources ->
                         item(key = "empty") {
@@ -176,8 +192,19 @@ fun FeedScreen(
                         itemsIndexed(state.stories, key = { _, s -> s.id }) { index, story ->
                             val modifier = Modifier.animateItem().pvotReveal(index)
                             if (index == 0 && story.imageUrl != null)
-                                LeadStoryCard(story, { onOpenStory(story) }, { menuFor = story }, modifier)
-                            else StoryCard(story, { onOpenStory(story) }, { menuFor = story }, modifier)
+                                LeadStoryCard(
+                                    story,
+                                    { onOpenStory(story) },
+                                    { menuFor = story },
+                                    modifier,
+                                )
+                            else
+                                StoryCard(
+                                    story,
+                                    { onOpenStory(story) },
+                                    { menuFor = story },
+                                    modifier,
+                                )
                         }
                         item(key = CAUGHT_UP) {
                             CaughtUpCard(
@@ -189,7 +216,13 @@ fun FeedScreen(
                         }
                         if (state.showEarlier) {
                             itemsIndexed(state.earlier, key = { _, s -> "e${s.id}" }) { _, story ->
-                                StoryCard(story, { onOpenStory(story) }, { menuFor = story }, Modifier.animateItem(), dimmed = true)
+                                StoryCard(
+                                    story,
+                                    { onOpenStory(story) },
+                                    { menuFor = story },
+                                    Modifier.animateItem(),
+                                    dimmed = true,
+                                )
                             }
                         }
                     }
@@ -199,7 +232,9 @@ fun FeedScreen(
                 visible = state.newCount > 0,
                 enter = fadeIn() + slideInVertically(),
                 exit = fadeOut() + slideOutVertically(),
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = padding.calculateTopPadding() + 8.dp),
+                modifier =
+                    Modifier.align(Alignment.TopCenter)
+                        .padding(top = padding.calculateTopPadding() + 8.dp),
             ) {
                 NewStoriesPill(state.newCount) {
                     viewModel.showNew()
@@ -210,7 +245,11 @@ fun FeedScreen(
     }
 
     val story = menuFor
-    PvotBottomSheet(visible = story != null, onDismissRequest = { menuFor = null }, title = story?.lead?.article?.title) {
+    PvotBottomSheet(
+        visible = story != null,
+        onDismissRequest = { menuFor = null },
+        title = story?.lead?.article?.title,
+    ) {
         if (story != null) {
             story.outlets.forEach { source ->
                 PvotSheetItem(
@@ -218,7 +257,15 @@ fun FeedScreen(
                     onClick = {
                         menuFor = null
                         viewModel.hide(source)
-                        scope.launch { confirmHidden(snackbar, resources.getString(R.string.source_hidden, source.title), resources.getString(R.string.undo)) { viewModel.unhide(source) } }
+                        scope.launch {
+                            confirmHidden(
+                                snackbar,
+                                resources.getString(R.string.source_hidden, source.title),
+                                resources.getString(R.string.undo),
+                            ) {
+                                viewModel.unhide(source)
+                            }
+                        }
                     },
                     icon = { SourceIcon(source, size = 22.dp) },
                 )
@@ -281,24 +328,45 @@ fun FeedScreen(
     }
 }
 
-private suspend fun confirmHidden(snackbar: SnackbarHostState, message: String, undo: String, onUndo: () -> Unit) {
-    val result = snackbar.showSnackbar(message, actionLabel = undo, duration = SnackbarDuration.Short)
+private suspend fun confirmHidden(
+    snackbar: SnackbarHostState,
+    message: String,
+    undo: String,
+    onUndo: () -> Unit,
+) {
+    val result =
+        snackbar.showSnackbar(message, actionLabel = undo, duration = SnackbarDuration.Short)
     if (result == SnackbarResult.ActionPerformed) onUndo()
 }
 
 @Composable
 private fun Header(state: FeedUiState) {
     val today = remember { LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM")) }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(today, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            today,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         val refresh = state.refresh
         if (refresh.running && refresh.total > 0) {
             Text(
-                pluralStringResource(R.plurals.feed_loading, refresh.total, refresh.done, refresh.total),
+                pluralStringResource(
+                    R.plurals.feed_loading,
+                    refresh.total,
+                    refresh.done,
+                    refresh.total,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            PvotLinearProgress(progress = { refresh.done.toFloat() / refresh.total }, modifier = Modifier.fillMaxWidth())
+            PvotLinearProgress(
+                progress = { refresh.done.toFloat() / refresh.total },
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
@@ -306,14 +374,30 @@ private fun Header(state: FeedUiState) {
 @Composable
 private fun ListsCard(unread: Int, onClick: () -> Unit) {
     PvotCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(painterResource(R.drawable.ic_mail), null, tint = MaterialTheme.colorScheme.primary)
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_mail),
+                null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.lists_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                 Text(
-                    if (unread > 0) pluralStringResource(R.plurals.lists_card_unread, unread, unread) else stringResource(R.string.lists_card_quiet),
+                    stringResource(R.string.lists_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    if (unread > 0)
+                        pluralStringResource(R.plurals.lists_card_unread, unread, unread)
+                    else stringResource(R.string.lists_card_quiet),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (unread > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color =
+                        if (unread > 0) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -329,9 +413,16 @@ private fun NewStoriesPill(count: Int, onClick: () -> Unit) {
         shadowElevation = 6.dp,
         modifier = Modifier.clickable(onClick = onClick),
     ) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             Icon(painterResource(R.drawable.ic_arrow_up), null, Modifier.size(18.dp))
-            Text(pluralStringResource(R.plurals.feed_new_stories, count, count), style = MaterialTheme.typography.labelLarge)
+            Text(
+                pluralStringResource(R.plurals.feed_new_stories, count, count),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
     }
 }

@@ -66,11 +66,34 @@ fun SettingsScreen(
         item {
             PvotListGroup(title = stringResource(R.string.settings_reading)) {
                 item {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(stringResource(R.string.settings_text_size), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                    Column(
+                        Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            stringResource(R.string.settings_text_size),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                         PvotSegmentedControl(
-                            options = listOf(stringResource(R.string.settings_text_small), stringResource(R.string.settings_text_default), stringResource(R.string.settings_text_large)),
-                            selectedIndex = TEXT_SCALES.indexOfFirst { kotlin.math.abs(it - scale) < 0.05f }.coerceAtLeast(0).let { if (TEXT_SCALES.none { s -> kotlin.math.abs(s - scale) < 0.05f }) 1 else it },
+                            options =
+                                listOf(
+                                    stringResource(R.string.settings_text_small),
+                                    stringResource(R.string.settings_text_default),
+                                    stringResource(R.string.settings_text_large),
+                                ),
+                            selectedIndex =
+                                TEXT_SCALES.indexOfFirst { kotlin.math.abs(it - scale) < 0.05f }
+                                    .coerceAtLeast(0)
+                                    .let {
+                                        if (
+                                            TEXT_SCALES.none { s ->
+                                                kotlin.math.abs(s - scale) < 0.05f
+                                            }
+                                        )
+                                            1
+                                        else it
+                                    },
                             onSelect = { preferences.setTextScale(TEXT_SCALES[it]) },
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -87,25 +110,41 @@ fun SettingsScreen(
                         },
                     )
                 }
-                item { PvotPreferenceRow(stringResource(R.string.settings_sources), onClick = onOpenSources, icon = { Icon(painterResource(R.drawable.ic_rss), null) }) }
+                item {
+                    PvotPreferenceRow(
+                        stringResource(R.string.settings_sources),
+                        onClick = onOpenSources,
+                        icon = { Icon(painterResource(R.drawable.ic_rss), null) },
+                    )
+                }
             }
         }
         item {
             PvotListGroup(title = stringResource(R.string.settings_muted_words)) {
                 item {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(stringResource(R.string.settings_muted_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(
+                        Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            stringResource(R.string.settings_muted_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         PvotTextField(
                             value = word,
                             onValueChange = { word = it },
                             placeholder = stringResource(R.string.settings_mute_hint),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = {
-                                val muted = word
-                                scope.launch { sources.muteWord(muted) }
-                                word = ""
-                            }),
+                            keyboardActions =
+                                KeyboardActions(
+                                    onDone = {
+                                        val muted = word
+                                        scope.launch { sources.muteWord(muted) }
+                                        word = ""
+                                    }
+                                ),
                             trailingIcon = {
                                 PvotIconButton(
                                     painterResource(R.drawable.ic_plus),
@@ -128,7 +167,12 @@ fun SettingsScreen(
                         PvotListRow(
                             title = w,
                             trailing = {
-                                PvotIconButton(painterResource(R.drawable.ic_close), stringResource(R.string.settings_unmute, w), { scope.launch { sources.unmuteWord(w) } }, colors = PvotIconButtonDefaults.plainColors())
+                                PvotIconButton(
+                                    painterResource(R.drawable.ic_close),
+                                    stringResource(R.string.settings_unmute, w),
+                                    { scope.launch { sources.unmuteWord(w) } },
+                                    colors = PvotIconButtonDefaults.plainColors(),
+                                )
                             },
                         )
                     }
@@ -137,8 +181,22 @@ fun SettingsScreen(
         }
         item {
             PvotListGroup {
-                item { PvotPreferenceRow(stringResource(R.string.about), onClick = onOpenAbout, value = BuildConfig.VERSION_NAME, icon = { Icon(painterResource(R.drawable.ic_info), null) }) }
-                item { PvotListRow(stringResource(R.string.contact_title), supportingText = stringResource(R.string.contact_email_address), onClick = { runCatching { uri.openUri(CONTACT_MAIL) } }, leading = { Icon(painterResource(R.drawable.ic_mail), null) }) }
+                item {
+                    PvotPreferenceRow(
+                        stringResource(R.string.about),
+                        onClick = onOpenAbout,
+                        value = BuildConfig.VERSION_NAME,
+                        icon = { Icon(painterResource(R.drawable.ic_info), null) },
+                    )
+                }
+                item {
+                    PvotListRow(
+                        stringResource(R.string.contact_title),
+                        supportingText = stringResource(R.string.contact_email_address),
+                        onClick = { runCatching { uri.openUri(CONTACT_MAIL) } },
+                        leading = { Icon(painterResource(R.drawable.ic_mail), null) },
+                    )
+                }
             }
         }
     }
@@ -149,30 +207,100 @@ fun AboutScreen(onBack: () -> Unit) {
     val uri = LocalUriHandler.current
     SubScreen(stringResource(R.string.about), onBack, Arrangement.spacedBy(20.dp)) {
         item {
-            Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
-                Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(
+                Modifier.padding(horizontal = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
         item {
             PvotListGroup(title = stringResource(R.string.about_privacy_title)) {
-                item { Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(16.dp)) }
-                item { Text(stringResource(R.string.about_content), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp)) }
+                item {
+                    Text(
+                        stringResource(R.string.about_privacy),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+                item {
+                    Text(
+                        stringResource(R.string.about_content),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
             }
         }
         item {
             PvotListGroup(title = stringResource(R.string.contact_title)) {
-                item { Text(stringResource(R.string.contact_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(16.dp)) }
-                item { PvotListRow(stringResource(R.string.contact_email), supportingText = stringResource(R.string.contact_email_address), onClick = { runCatching { uri.openUri(CONTACT_MAIL) } }, leading = { Icon(painterResource(R.drawable.ic_mail), null) }) }
-                item { PvotListRow(stringResource(R.string.contact_website), supportingText = stringResource(R.string.contact_website_summary), onClick = { uri.openUri(CONTACT_WEBSITE) }, leading = { Icon(painterResource(R.drawable.ic_world), null) }) }
-                item { PvotListRow(stringResource(R.string.contact_issues), supportingText = stringResource(R.string.contact_issues_summary), onClick = { uri.openUri("https://github.com/PVOT-OSS/PvotFeed/issues") }) }
+                item {
+                    Text(
+                        stringResource(R.string.contact_intro),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+                item {
+                    PvotListRow(
+                        stringResource(R.string.contact_email),
+                        supportingText = stringResource(R.string.contact_email_address),
+                        onClick = { runCatching { uri.openUri(CONTACT_MAIL) } },
+                        leading = { Icon(painterResource(R.drawable.ic_mail), null) },
+                    )
+                }
+                item {
+                    PvotListRow(
+                        stringResource(R.string.contact_website),
+                        supportingText = stringResource(R.string.contact_website_summary),
+                        onClick = { uri.openUri(CONTACT_WEBSITE) },
+                        leading = { Icon(painterResource(R.drawable.ic_world), null) },
+                    )
+                }
+                item {
+                    PvotListRow(
+                        stringResource(R.string.contact_issues),
+                        supportingText = stringResource(R.string.contact_issues_summary),
+                        onClick = { uri.openUri("https://github.com/PVOT-OSS/PvotFeed/issues") },
+                    )
+                }
             }
         }
         item {
             PvotListGroup {
-                item { PvotListRow(stringResource(R.string.about_source), supportingText = stringResource(R.string.about_source_summary), onClick = { uri.openUri("https://github.com/PVOT-OSS/PvotFeed") }) }
-                item { PvotListRow(stringResource(R.string.about_licence), supportingText = stringResource(R.string.about_licence_summary), onClick = { uri.openUri("https://www.apache.org/licenses/LICENSE-2.0") }) }
-                item { PvotListRow(stringResource(R.string.about_icons), supportingText = stringResource(R.string.about_icons_summary), onClick = { uri.openUri("https://tabler.io/icons") }) }
+                item {
+                    PvotListRow(
+                        stringResource(R.string.about_source),
+                        supportingText = stringResource(R.string.about_source_summary),
+                        onClick = { uri.openUri("https://github.com/PVOT-OSS/PvotFeed") },
+                    )
+                }
+                item {
+                    PvotListRow(
+                        stringResource(R.string.about_licence),
+                        supportingText = stringResource(R.string.about_licence_summary),
+                        onClick = { uri.openUri("https://www.apache.org/licenses/LICENSE-2.0") },
+                    )
+                }
+                item {
+                    PvotListRow(
+                        stringResource(R.string.about_icons),
+                        supportingText = stringResource(R.string.about_icons_summary),
+                        onClick = { uri.openUri("https://tabler.io/icons") },
+                    )
+                }
             }
         }
     }

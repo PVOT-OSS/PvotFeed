@@ -31,16 +31,17 @@ data class FeedUiState(
     val loaded: Boolean = false,
     val hasSources: Boolean = true,
     val showEarlier: Boolean = false,
-    /** Followed mailing lists, and how many of their threads have unread messages; null when none. */
+    /**
+     * Followed mailing lists, and how many of their threads have unread messages; null when none.
+     */
     val listsUnread: Int? = null,
     /** A refresh the reader asked for by pulling down, as opposed to an automatic one. */
     val pulling: Boolean = false,
 )
 
 /**
- * Keeps the list steady while someone reads: until they scroll, new stories flow straight in;
- * after that, stories on screen only update in place and new ones wait behind a "new stories"
- * button.
+ * Keeps the list steady while someone reads: until they scroll, new stories flow straight in; after
+ * that, stories on screen only update in place and new ones wait behind a "new stories" button.
  */
 class FeedViewModel(
     private val feed: FeedRepository,
@@ -53,7 +54,9 @@ class FeedViewModel(
     private var latest = FeedSnapshot.Empty
     private var reading = false
 
-    /** Every article on offer when the list was last replaced; stories with none of these are new. */
+    /**
+     * Every article on offer when the list was last replaced; stories with none of these are new.
+     */
     private var known = emptySet<Long>()
     private val pendingSeen = mutableSetOf<Long>()
     private var seenJob: Job? = null
@@ -104,17 +107,18 @@ class FeedViewModel(
     fun toggleEarlier() = _state.update { it.copy(showEarlier = !it.showEarlier) }
 
     fun seen(stories: List<Story>) {
-        val ids = stories.flatMap { s -> s.articles.filterNot { it.article.seen }.map { it.article.id } }
+        val ids = stories.flatMap { s ->
+            s.articles.filterNot { it.article.seen }.map { it.article.id }
+        }
         if (ids.isEmpty()) return
         pendingSeen += ids
         seenJob?.cancel()
-        seenJob =
-            viewModelScope.launch {
-                delay(800)
-                val batch = pendingSeen.toList()
-                pendingSeen.clear()
-                feed.markSeen(batch)
-            }
+        seenJob = viewModelScope.launch {
+            delay(800)
+            val batch = pendingSeen.toList()
+            pendingSeen.clear()
+            feed.markSeen(batch)
+        }
     }
 
     fun hide(source: Source) = viewModelScope.launch { sources.setMuted(source.id, true) }
@@ -126,7 +130,10 @@ class FeedViewModel(
     private fun apply(snapshot: FeedSnapshot) {
         _state.update { current ->
             if (!reading || current.stories.isEmpty()) {
-                known = (snapshot.fresh + snapshot.earlier).flatMap { s -> s.articles.map { it.article.id } }.toSet()
+                known =
+                    (snapshot.fresh + snapshot.earlier)
+                        .flatMap { s -> s.articles.map { it.article.id } }
+                        .toSet()
                 current.copy(
                     stories = snapshot.fresh,
                     earlier = snapshot.earlier,
@@ -146,7 +153,12 @@ class FeedViewModel(
                     snapshot.fresh.count { story ->
                         story.id !in keptIds && story.articles.none { it.article.id in known }
                     }
-                current.copy(stories = kept, earlier = snapshot.earlier.filter { it.id !in keptIds }, newCount = newOnes, loaded = true)
+                current.copy(
+                    stories = kept,
+                    earlier = snapshot.earlier.filter { it.id !in keptIds },
+                    newCount = newOnes,
+                    loaded = true,
+                )
             }
         }
     }

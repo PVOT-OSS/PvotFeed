@@ -34,8 +34,8 @@ sealed interface FetchResult {
 }
 
 /**
- * Plain GETs with conditional headers, a size limit and politeness: at most [perHost] requests
- * to one host at a time, and one to hosts that throttle unknown readers (Reddit).
+ * Plain GETs with conditional headers, a size limit and politeness: at most [perHost] requests to
+ * one host at a time, and one to hosts that throttle unknown readers (Reddit).
  */
 class Fetcher(
     private val client: HttpClient,

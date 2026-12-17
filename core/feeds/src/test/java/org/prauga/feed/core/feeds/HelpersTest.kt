@@ -112,9 +112,17 @@ class HelpersTest {
 
     @Test
     fun mailBody() {
-        assertEquals("Hi,\n> quoted\nThanks", Mail.body("<div><pre>Hi,\n<span>&gt; quoted\n</span>Thanks\n</pre></div>"))
         assertEquals(
-            listOf(FeedLinks.Candidate("https://lore.kernel.org/linux-arm-msm/new.atom", SourceKind.LIST)),
+            "Hi,\n> quoted\nThanks",
+            Mail.body("<div><pre>Hi,\n<span>&gt; quoted\n</span>Thanks\n</pre></div>"),
+        )
+        assertEquals(
+            listOf(
+                FeedLinks.Candidate(
+                    "https://lore.kernel.org/linux-arm-msm/new.atom",
+                    SourceKind.LIST,
+                )
+            ),
             FeedLinks.direct("https://lore.kernel.org/linux-arm-msm/"),
         )
     }

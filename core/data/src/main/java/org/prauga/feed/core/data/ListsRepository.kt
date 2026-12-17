@@ -31,19 +31,26 @@ class ListsRepository(
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     fun observeLists(): Flow<List<Source>> =
-        db.sources().observeAll().map { all -> all.map { it.toModel() }.filter { it.kind == SourceKind.LIST } }
+        db.sources().observeAll().map { all ->
+            all.map { it.toModel() }.filter { it.kind == SourceKind.LIST }
+        }
 
     fun observeThreads(): Flow<List<MailThread>> {
         val since = clock().minus(FeedRepository.KEEP).toEpochMilli()
-        return combine(db.articles().observeSince(since), db.sources().observeAll()) { rows, sources ->
-                val lists = sources.filter { it.kind == SourceKind.LIST.name && !it.muted }.associate { it.id to it.toModel() }
+        return combine(db.articles().observeSince(since), db.sources().observeAll()) { rows, sources
+                ->
+                val lists =
+                    sources
+                        .filter { it.kind == SourceKind.LIST.name && !it.muted }
+                        .associate { it.id to it.toModel() }
                 ThreadBuilder.build(rows.filter { it.sourceId in lists }, lists)
             }
             .flowOn(Dispatchers.Default)
     }
 
     /** Threads with something unread, for the card on the news feed. */
-    fun observeUnreadThreads(): Flow<Int> = observeThreads().map { threads -> threads.count { it.unread > 0 } }
+    fun observeUnreadThreads(): Flow<Int> =
+        observeThreads().map { threads -> threads.count { it.unread > 0 } }
 
     /**
      * Fetches the whole thread from the archive (public-inbox serves it at `<message>/t.atom`), so
@@ -73,5 +80,7 @@ class ListsRepository(
 
     /** Message bodies as plain text with their line breaks, by message id. */
     suspend fun bodies(ids: List<Long>): Map<Long, String> =
-        withContext(io) { db.articles().byIds(ids).associate { it.id to Mail.body(it.contentHtml) } }
+        withContext(io) {
+            db.articles().byIds(ids).associate { it.id to Mail.body(it.contentHtml) }
+        }
 }

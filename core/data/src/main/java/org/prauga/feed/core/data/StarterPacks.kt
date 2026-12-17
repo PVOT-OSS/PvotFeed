@@ -28,8 +28,9 @@ class StarterPacks(private val load: () -> String) {
         Json { ignoreUnknownKeys = true }.decodeFromString(Pack.serializer(), load()).sources
     }
 
-    fun select(regions: Set<Region>, topics: Set<Topic>): List<PackSource> =
-        sources.filter { it.region in regions && it.topic in topics }
+    fun select(regions: Set<Region>, topics: Set<Topic>): List<PackSource> = sources.filter {
+        it.region in regions && it.topic in topics
+    }
 
     fun count(regions: Set<Region>, topics: Set<Topic>): Int = select(regions, topics).size
 }

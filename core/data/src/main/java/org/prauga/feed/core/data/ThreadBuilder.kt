@@ -18,10 +18,13 @@ import org.prauga.feed.core.model.Source
 internal object ThreadBuilder {
 
     fun build(rows: List<ArticleRow>, sources: Map<Long, Source>): List<MailThread> =
-        rows.groupBy { it.sourceId }.flatMap { (sourceId, list) ->
-            val source = sources[sourceId] ?: return@flatMap emptyList()
-            threads(list, source)
-        }.sortedByDescending { it.lastActivity }
+        rows
+            .groupBy { it.sourceId }
+            .flatMap { (sourceId, list) ->
+                val source = sources[sourceId] ?: return@flatMap emptyList()
+                threads(list, source)
+            }
+            .sortedByDescending { it.lastActivity }
 
     private fun threads(rows: List<ArticleRow>, source: Source): List<MailThread> {
         val parent = HashMap<String, String>()
@@ -42,13 +45,20 @@ internal object ThreadBuilder {
             if (ra != rb) parent[ra] = rb
         }
         rows.forEach { parent.putIfAbsent(it.guid, it.guid) }
-        rows.forEach { row -> row.replyTo?.let { parent.putIfAbsent(it, it); union(row.guid, it) } }
-        val starters = HashMap<String, String>()
-        rows.sortedBy { it.publishedAt }.forEach { row ->
-            val subject = Mail.subject(row.title)
-            val key = subject.title.lowercase()
-            if (!subject.reply && row.replyTo == null) starters.putIfAbsent(key, row.guid)
+        rows.forEach { row ->
+            row.replyTo?.let {
+                parent.putIfAbsent(it, it)
+                union(row.guid, it)
+            }
         }
+        val starters = HashMap<String, String>()
+        rows
+            .sortedBy { it.publishedAt }
+            .forEach { row ->
+                val subject = Mail.subject(row.title)
+                val key = subject.title.lowercase()
+                if (!subject.reply && row.replyTo == null) starters.putIfAbsent(key, row.guid)
+            }
         rows.forEach { row ->
             val subject = Mail.subject(row.title)
             if (subject.reply) starters[subject.title.lowercase()]?.let { union(row.guid, it) }
@@ -58,16 +68,23 @@ internal object ThreadBuilder {
 
     private fun thread(key: String, group: List<ArticleRow>, source: Source): MailThread {
         val byGuid = group.associateBy { it.guid }
-        val children = group.filter { it.replyTo != null && it.replyTo in byGuid }.groupBy { it.replyTo!! }
-        val roots = group.filter { it.replyTo == null || it.replyTo !in byGuid }.sortedBy { it.publishedAt }
+        val children =
+            group.filter { it.replyTo != null && it.replyTo in byGuid }.groupBy { it.replyTo!! }
+        val roots =
+            group.filter { it.replyTo == null || it.replyTo !in byGuid }.sortedBy { it.publishedAt }
         val ordered = ArrayList<MailMessage>(group.size)
         fun visit(row: ArticleRow, depth: Int) {
             ordered += row.toMessage(depth)
-            children[row.guid].orEmpty().sortedBy { it.publishedAt }.forEach { visit(it, (depth + 1).coerceAtMost(MAX_DEPTH)) }
+            children[row.guid]
+                .orEmpty()
+                .sortedBy { it.publishedAt }
+                .forEach { visit(it, (depth + 1).coerceAtMost(MAX_DEPTH)) }
         }
         roots.forEach { visit(it, 0) }
         val starter =
-            group.filter { !Mail.subject(it.title).reply }.minByOrNull { Mail.subject(it.title).part?.first ?: 0 }
+            group
+                .filter { !Mail.subject(it.title).reply }
+                .minByOrNull { Mail.subject(it.title).part?.first ?: 0 }
                 ?: group.minBy { it.publishedAt }
         val subject = Mail.subject(starter.title)
         val tags = subject.tags.filterNot { Regex("^\\d+/\\d+$").matches(it) }

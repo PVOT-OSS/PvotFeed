@@ -16,13 +16,12 @@ data class Extracted(
     val blocks: List<Block>,
 ) {
     val wordCount: Int
-        get() =
-            blocks.sumOf { block ->
-                when (block) {
-                    is Block.Text -> block.text.split(' ').size
-                    is Block.Image -> 0
-                }
+        get() = blocks.sumOf { block ->
+            when (block) {
+                is Block.Text -> block.text.split(' ').size
+                is Block.Image -> 0
             }
+        }
 
     fun toJson(): String = json.encodeToString(serializer(), this)
 

@@ -49,7 +49,9 @@ fun SetupScreen(viewModel: SetupViewModel, onDone: () -> Unit, onBack: (() -> Un
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+                Modifier.weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Box(Modifier.height(if (onBack != null) 8.dp else 40.dp)) {}
@@ -87,7 +89,11 @@ fun SetupScreen(viewModel: SetupViewModel, onDone: () -> Unit, onBack: (() -> Un
                     modifier = Modifier.pvotReveal(4),
                 ) {
                     Region.entries.forEach { region ->
-                        Pill(stringResource(region.label), region in state.regions, { viewModel.toggle(region) })
+                        Pill(
+                            stringResource(region.label),
+                            region in state.regions,
+                            { viewModel.toggle(region) },
+                        )
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -98,18 +104,25 @@ fun SetupScreen(viewModel: SetupViewModel, onDone: () -> Unit, onBack: (() -> Un
                     modifier = Modifier.pvotReveal(6),
                 ) {
                     Topic.entries.forEach { topic ->
-                        Pill(stringResource(topic.label), topic in state.topics, { viewModel.toggle(topic) })
+                        Pill(
+                            stringResource(topic.label),
+                            topic in state.topics,
+                            { viewModel.toggle(topic) },
+                        )
                     }
                 }
                 Spacer(Modifier.height(24.dp))
             }
             Column(
-                Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp).navigationBarsPadding(),
+                Modifier.fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 16.dp)
+                    .navigationBarsPadding(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    if (state.canStart || state.saving) pluralStringResource(R.plurals.setup_count, state.count, state.count)
+                    if (state.canStart || state.saving)
+                        pluralStringResource(R.plurals.setup_count, state.count, state.count)
                     else stringResource(R.string.setup_pick_one),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

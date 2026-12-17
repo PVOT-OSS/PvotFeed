@@ -31,8 +31,16 @@ import org.prauga.feed.R
 @Composable
 fun Pill(label: String, selected: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val container by animateColorAsState(if (selected) colors.primary else colors.surfaceContainerHigh, label = "pill")
-    val content by animateColorAsState(if (selected) colors.onPrimary else colors.onSurface, label = "pill-text")
+    val container by
+        animateColorAsState(
+            if (selected) colors.primary else colors.surfaceContainerHigh,
+            label = "pill",
+        )
+    val content by
+        animateColorAsState(
+            if (selected) colors.onPrimary else colors.onSurface,
+            label = "pill-text",
+        )
     val interaction = remember { MutableInteractionSource() }
     Surface(
         shape = CircleShape,

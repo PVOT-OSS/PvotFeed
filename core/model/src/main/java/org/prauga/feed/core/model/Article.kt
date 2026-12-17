@@ -22,8 +22,8 @@ data class Article(
 data class SourcedArticle(val article: Article, val source: Source)
 
 /**
- * One event as several outlets reported it. [lead] is the article whose headline and picture
- * stand for the story.
+ * One event as several outlets reported it. [lead] is the article whose headline and picture stand
+ * for the story.
  */
 data class Story(
     val id: Long,

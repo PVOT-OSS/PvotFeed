@@ -63,25 +63,39 @@ class ReaderRepository(
             db.extracted().byArticle(id)?.let {
                 return@withContext ReaderContent.Full(Extracted.fromJson(it.json))
             }
-            val article = db.articles().byId(id) ?: return@withContext ReaderContent.SummaryOnly("Gone")
+            val article =
+                db.articles().byId(id) ?: return@withContext ReaderContent.SummaryOnly("Gone")
             val fromFeed =
                 article.contentHtml
                     ?.takeIf { Html.text(it).length >= FULL_TEXT }
-                    ?.let { Extracted(article.title, article.author, article.imageUrl, Extractor.fromFragment(it, article.url)) }
+                    ?.let {
+                        Extracted(
+                            article.title,
+                            article.author,
+                            article.imageUrl,
+                            Extractor.fromFragment(it, article.url),
+                        )
+                    }
             val extracted =
                 fromFeed
                     ?: when (val page = fetcher.get(article.url, accept = Fetcher.PAGE_ACCEPT)) {
-                        is FetchResult.Body ->
-                            runCatching { Extractor.extract(page.bytes.decodeToString(), page.finalUrl) }.getOrNull()
-                        is FetchResult.Failed -> return@withContext ReaderContent.SummaryOnly(page.reason)
+                        is FetchResult.Body -> runCatching {
+                                Extractor.extract(page.bytes.decodeToString(), page.finalUrl)
+                            }
+                                .getOrNull()
+                        is FetchResult.Failed ->
+                            return@withContext ReaderContent.SummaryOnly(page.reason)
                         FetchResult.NotModified -> null
                     }
                     ?: return@withContext ReaderContent.SummaryOnly("Unreadable")
             val usable =
                 if (extracted.wordCount < MIN_WORDS && article.contentHtml != null)
-                    extracted.copy(blocks = Extractor.fromFragment(article.contentHtml, article.url))
+                    extracted.copy(
+                        blocks = Extractor.fromFragment(article.contentHtml, article.url)
+                    )
                 else extracted
-            if (usable.blocks.none { it is Block.Text }) return@withContext ReaderContent.SummaryOnly("Unreadable")
+            if (usable.blocks.none { it is Block.Text })
+                return@withContext ReaderContent.SummaryOnly("Unreadable")
             db.extracted().put(ExtractedEntity(id, usable.toJson(), clock().toEpochMilli()))
             ReaderContent.Full(usable)
         }

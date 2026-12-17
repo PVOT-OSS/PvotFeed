@@ -26,8 +26,10 @@ sealed interface SourcesMessage {
     data object Exported : SourcesMessage
 }
 
-class SourcesViewModel(private val sources: SourceRepository, private val feed: FeedRepository) : ViewModel() {
-    val all: StateFlow<List<Source>> = sources.observe().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+class SourcesViewModel(private val sources: SourceRepository, private val feed: FeedRepository) :
+    ViewModel() {
+    val all: StateFlow<List<Source>> =
+        sources.observe().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val adding = MutableStateFlow(false)
     private val _messages = Channel<SourcesMessage>(Channel.BUFFERED)
     val messages: Flow<SourcesMessage> = _messages.receiveAsFlow()
@@ -43,7 +45,9 @@ class SourcesViewModel(private val sources: SourceRepository, private val feed: 
         }
     }
 
-    fun setMuted(source: Source, muted: Boolean) = viewModelScope.launch { sources.setMuted(source.id, muted) }
+    fun setMuted(source: Source, muted: Boolean) = viewModelScope.launch {
+        sources.setMuted(source.id, muted)
+    }
 
     fun remove(source: Source) = viewModelScope.launch { sources.remove(source.id) }
 

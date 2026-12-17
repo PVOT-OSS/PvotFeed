@@ -63,16 +63,32 @@ fun ReaderScreen(viewModel: ReaderViewModel, onBack: () -> Unit) {
     PvotScreenScaffold(
         topBar = {
             PvotTopBar(article?.source?.title ?: "", onBack = onBack, compact = true) {
-                PvotTopBarAction(painterResource(R.drawable.ic_text_size), stringResource(R.string.reader_text_size), { viewModel.changeText(if (scale >= 1.55f) -8 else 1) })
+                PvotTopBarAction(
+                    painterResource(R.drawable.ic_text_size),
+                    stringResource(R.string.reader_text_size),
+                    { viewModel.changeText(if (scale >= 1.55f) -8 else 1) },
+                )
                 if (article != null) {
-                    PvotTopBarAction(painterResource(R.drawable.ic_share), stringResource(R.string.story_share), { shareLink(context, article.title, article.url) })
-                    PvotTopBarAction(painterResource(R.drawable.ic_external), stringResource(R.string.story_open_original), { openLink(context, article.url) })
+                    PvotTopBarAction(
+                        painterResource(R.drawable.ic_share),
+                        stringResource(R.string.story_share),
+                        { shareLink(context, article.title, article.url) },
+                    )
+                    PvotTopBarAction(
+                        painterResource(R.drawable.ic_external),
+                        stringResource(R.string.story_open_original),
+                        { openLink(context, article.url) },
+                    )
                 }
             }
         }
     ) { padding ->
         PvotScreen(
-            contentPadding = PvotScreenDefaults.contentPadding(top = padding.calculateTopPadding() + 8.dp, bottom = 48.dp),
+            contentPadding =
+                PvotScreenDefaults.contentPadding(
+                    top = padding.calculateTopPadding() + 8.dp,
+                    bottom = 48.dp,
+                ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.Start,
         ) {
@@ -85,29 +101,51 @@ fun ReaderScreen(viewModel: ReaderViewModel, onBack: () -> Unit) {
                         SourceIcon(article.source, size = 20.dp)
                         Box(Modifier.width(8.dp))
                         Text(
-                            article.source.title + " · " + DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).format(article.publishedAt.atZone(ZoneId.systemDefault())),
+                            article.source.title +
+                                " · " +
+                                DateTimeFormatter.ofLocalizedDateTime(
+                                        FormatStyle.MEDIUM,
+                                        FormatStyle.SHORT,
+                                    )
+                                    .format(article.publishedAt.atZone(ZoneId.systemDefault())),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Text(
                         article.title,
-                        style = MaterialTheme.typography.headlineMedium.copy(fontSize = MaterialTheme.typography.headlineMedium.fontSize * scale),
+                        style =
+                            MaterialTheme.typography.headlineMedium.copy(
+                                fontSize = MaterialTheme.typography.headlineMedium.fontSize * scale
+                            ),
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     val byline = full?.byline ?: article.author
                     val minutes = full?.let { (it.wordCount / 220).coerceAtLeast(1) }
-                    val meta = listOfNotNull(byline?.let { stringResource(R.string.reader_by, it) }, minutes?.let { stringResource(R.string.reader_minutes, it) })
+                    val meta =
+                        listOfNotNull(
+                            byline?.let { stringResource(R.string.reader_by, it) },
+                            minutes?.let { stringResource(R.string.reader_minutes, it) },
+                        )
                     if (meta.isNotEmpty()) {
-                        Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            meta.joinToString(" · "),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
             val hero = full?.imageUrl ?: article.imageUrl
             if (hero != null) {
                 item(key = "hero") {
-                    Picture(hero, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)))
+                    Picture(
+                        hero,
+                        Modifier.fillMaxWidth()
+                            .aspectRatio(16f / 9f)
+                            .clip(RoundedCornerShape(14.dp)),
+                    )
                 }
             }
             when (content) {
@@ -116,8 +154,16 @@ fun ReaderScreen(viewModel: ReaderViewModel, onBack: () -> Unit) {
                     item(key = "summary") { Paragraph(article.summary, scale) }
                     item(key = "failed") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.reader_failed, content.reason), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            PvotButton(stringResource(R.string.story_open_original), onClick = { openLink(context, article.url) }, style = PvotButtonStyle.Tonal)
+                            Text(
+                                stringResource(R.string.reader_failed, content.reason),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            PvotButton(
+                                stringResource(R.string.story_open_original),
+                                onClick = { openLink(context, article.url) },
+                                style = PvotButtonStyle.Tonal,
+                            )
                         }
                     }
                 }
@@ -126,7 +172,12 @@ fun ReaderScreen(viewModel: ReaderViewModel, onBack: () -> Unit) {
                         item(key = "b$i") { BlockView(block, scale) }
                     }
                     item(key = "original") {
-                        PvotButton(stringResource(R.string.story_open_original), onClick = { openLink(context, article.url) }, style = PvotButtonStyle.Tonal, icon = painterResource(R.drawable.ic_external))
+                        PvotButton(
+                            stringResource(R.string.story_open_original),
+                            onClick = { openLink(context, article.url) },
+                            style = PvotButtonStyle.Tonal,
+                            icon = painterResource(R.drawable.ic_external),
+                        )
                     }
                 }
             }
@@ -145,23 +196,51 @@ private fun BlockView(block: Block, scale: Float) {
                     contentScale = ContentScale.FillWidth,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)),
                 )
-                block.caption?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                block.caption?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         is Block.Text ->
             when (block.style) {
                 Block.Style.PARAGRAPH -> Paragraph(block.text, scale)
                 Block.Style.HEADING ->
-                    Text(block.text, style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp * scale), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 8.dp))
+                    Text(
+                        block.text,
+                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp * scale),
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
                 Block.Style.QUOTE ->
                     Row {
-                        Box(Modifier.width(3.dp).height(48.dp).background(MaterialTheme.colorScheme.primary))
+                        Box(
+                            Modifier.width(3.dp)
+                                .height(48.dp)
+                                .background(MaterialTheme.colorScheme.primary)
+                        )
                         Box(Modifier.width(12.dp))
-                        Text(block.text, style = bodyStyle(scale).copy(fontStyle = FontStyle.Italic), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            block.text,
+                            style = bodyStyle(scale).copy(fontStyle = FontStyle.Italic),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 Block.Style.BULLET ->
                     Row {
-                        Text("•  ", style = bodyStyle(scale), color = MaterialTheme.colorScheme.primary)
-                        Text(block.text, style = bodyStyle(scale), color = MaterialTheme.colorScheme.onSurface)
+                        Text(
+                            "•  ",
+                            style = bodyStyle(scale),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            block.text,
+                            style = bodyStyle(scale),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
             }
     }
@@ -169,16 +248,24 @@ private fun BlockView(block: Block, scale: Float) {
 
 @Composable
 private fun Paragraph(text: String, scale: Float) {
-    SelectionContainer { Text(text, style = bodyStyle(scale), color = MaterialTheme.colorScheme.onSurface) }
+    SelectionContainer {
+        Text(text, style = bodyStyle(scale), color = MaterialTheme.colorScheme.onSurface)
+    }
 }
 
 @Composable
 private fun bodyStyle(scale: Float): TextStyle =
-    MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp * scale, lineHeight = 1.6.em, fontFamily = FontFamily.Serif)
+    MaterialTheme.typography.bodyLarge.copy(
+        fontSize = 18.sp * scale,
+        lineHeight = 1.6.em,
+        fontFamily = FontFamily.Serif,
+    )
 
 @Composable
 private fun Loading() {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        repeat(6) { i -> PvotSkeleton(Modifier.fillMaxWidth(if (i % 3 == 2) 0.7f else 1f).height(18.dp)) }
+        repeat(6) { i ->
+            PvotSkeleton(Modifier.fillMaxWidth(if (i % 3 == 2) 0.7f else 1f).height(18.dp))
+        }
     }
 }

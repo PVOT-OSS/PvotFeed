@@ -71,7 +71,14 @@ fun FeedNavigation(container: AppContainer, sharedLink: String?, onSharedLinkHan
             entryProvider {
                 entry<SetupKey> {
                     SetupScreen(
-                        viewModel = viewModel { SetupViewModel(container.packs, container.sources, container.preferences) },
+                        viewModel =
+                            viewModel {
+                                SetupViewModel(
+                                    container.packs,
+                                    container.sources,
+                                    container.preferences,
+                                )
+                            },
                         onDone = {
                             backStack.clear()
                             backStack.add(FeedKey)
@@ -81,17 +88,28 @@ fun FeedNavigation(container: AppContainer, sharedLink: String?, onSharedLinkHan
                 }
                 entry<TopicsKey> {
                     SetupScreen(
-                        viewModel = viewModel { SetupViewModel(container.packs, container.sources, container.preferences) },
+                        viewModel =
+                            viewModel {
+                                SetupViewModel(
+                                    container.packs,
+                                    container.sources,
+                                    container.preferences,
+                                )
+                            },
                         onDone = back,
                         onBack = back,
                     )
                 }
                 entry<FeedKey> {
                     FeedScreen(
-                        viewModel = viewModel { FeedViewModel(container.feed, container.sources, container.lists) },
+                        viewModel =
+                            viewModel {
+                                FeedViewModel(container.feed, container.sources, container.lists)
+                            },
                         onOpenLists = { backStack.add(ListsKey) },
                         onOpenStory = { story ->
-                            if (story.articles.size == 1) backStack.add(ReaderKey(story.lead.article.id))
+                            if (story.articles.size == 1)
+                                backStack.add(ReaderKey(story.lead.article.id))
                             else backStack.add(StoryKey(story.id))
                         },
                         onOpenSources = { backStack.add(SourcesKey()) },
@@ -110,14 +128,20 @@ fun FeedNavigation(container: AppContainer, sharedLink: String?, onSharedLinkHan
                     ReaderScreen(
                         viewModel =
                             viewModel(key = "reader-${key.articleId}") {
-                                ReaderViewModel(key.articleId, container.reader, container.feed, container.preferences)
+                                ReaderViewModel(
+                                    key.articleId,
+                                    container.reader,
+                                    container.feed,
+                                    container.preferences,
+                                )
                             },
                         onBack = back,
                     )
                 }
                 entry<SourcesKey> { key ->
                     SourcesScreen(
-                        viewModel = viewModel { SourcesViewModel(container.sources, container.feed) },
+                        viewModel =
+                            viewModel { SourcesViewModel(container.sources, container.feed) },
                         initialLink = key.link,
                         onChooseTopics = { backStack.add(TopicsKey) },
                         onBack = back,
@@ -141,7 +165,9 @@ fun FeedNavigation(container: AppContainer, sharedLink: String?, onSharedLinkHan
                         onBack = back,
                     )
                 }
-                entry<ThreadKey> { key -> ThreadScreen(key.key, key.messageId, container.lists, onBack = back) }
+                entry<ThreadKey> { key ->
+                    ThreadScreen(key.key, key.messageId, container.lists, onBack = back)
+                }
             },
     )
 }

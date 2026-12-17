@@ -10,7 +10,9 @@ data class ParsedFeed(
     val siteUrl: String?,
     val iconUrl: String?,
     val items: List<ParsedItem>,
-    /** The list's address when the feed is a mailing list archive (public-inbox, lore.kernel.org). */
+    /**
+     * The list's address when the feed is a mailing list archive (public-inbox, lore.kernel.org).
+     */
     val mailingList: String? = null,
 )
 

@@ -20,13 +20,13 @@ data class GroupInput(
  * Groups articles that report the same event, entirely on the phone.
  *
  * Each article becomes a weighted bag of words (headline words count most, rare words count more
- * than common ones). Two articles are linked when their bags are close enough *and* their
- * headlines share at least two telling words. Only articles from different outlets are linked
- * directly, so one outlet's look-alike headlines ("… share price live") don't make a story, and
- * when both headlines name people or places they must share one ("Ramayana box office" and
- * "Scene box office" stay apart). Links are merged strongest first, and two groups
- * only join when they are close on average — so one loose link can't chain unrelated stories
- * together. A wrong merge is worse than a missed one, so the bar is set high.
+ * than common ones). Two articles are linked when their bags are close enough *and* their headlines
+ * share at least two telling words. Only articles from different outlets are linked directly, so
+ * one outlet's look-alike headlines ("… share price live") don't make a story, and when both
+ * headlines name people or places they must share one ("Ramayana box office" and "Scene box office"
+ * stay apart). Links are merged strongest first, and two groups only join when they are close on
+ * average — so one loose link can't chain unrelated stories together. A wrong merge is worse than a
+ * missed one, so the bar is set high.
  */
 class StoryGrouper(
     private val threshold: Double = 0.42,
@@ -47,7 +47,9 @@ class StoryGrouper(
         val n = docs.size
 
         val index = HashMap<String, MutableList<Int>>()
-        docs.forEachIndexed { i, doc -> doc.title.forEach { index.getOrPut(it) { mutableListOf() } += i } }
+        docs.forEachIndexed { i, doc ->
+            doc.title.forEach { index.getOrPut(it) { mutableListOf() } += i }
+        }
         val commonLimit = maxOf(8, n / 12)
 
         val edges = ArrayList<Triple<Int, Int, Double>>()
@@ -61,10 +63,12 @@ class StoryGrouper(
                 val x = docs[i]
                 val y = docs[j]
                 if (x.input.sourceId == y.input.sourceId) continue
-                if (Duration.between(x.input.publishedAt, y.input.publishedAt).abs() > maxGap) continue
+                if (Duration.between(x.input.publishedAt, y.input.publishedAt).abs() > maxGap)
+                    continue
                 val shared = x.title.count { it in y.title }
                 if (shared < 2) continue
-                if (x.names.size >= 2 && y.names.size >= 2 && x.names.none { it in y.names }) continue
+                if (x.names.size >= 2 && y.names.size >= 2 && x.names.none { it in y.names })
+                    continue
                 val sim = cosine(x.vector, y.vector)
                 if (sim >= threshold) edges += Triple(i, j, sim)
             }
@@ -98,10 +102,12 @@ class StoryGrouper(
         }
 
         val result = HashMap<Long, Long>(n)
-        members.filter { it.isNotEmpty() }.forEach { group ->
-            val key = group.minOf { docs[it].input.id }
-            group.forEach { result[docs[it].input.id] = key }
-        }
+        members
+            .filter { it.isNotEmpty() }
+            .forEach { group ->
+                val key = group.minOf { docs[it].input.id }
+                group.forEach { result[docs[it].input.id] = key }
+            }
         return result
     }
 
@@ -129,7 +135,9 @@ class StoryGrouper(
         val titles = articles.map { Words.of(it.title).toSet() }
         val summaries = articles.map { Words.of(it.summary, limit = 30).toSet() }
         val df = HashMap<String, Int>()
-        for (i in articles.indices) (titles[i] + summaries[i]).forEach { df.merge(it, 1, Int::plus) }
+        for (i in articles.indices) (titles[i] + summaries[i]).forEach {
+            df.merge(it, 1, Int::plus)
+        }
         val n = articles.size.toDouble()
         fun idf(word: String) = ln((n + 1) / (df.getValue(word) + 1)) + 1
         return articles.indices.map { i ->

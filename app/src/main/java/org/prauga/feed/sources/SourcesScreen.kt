@@ -8,13 +8,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,7 +48,12 @@ import org.prauga.feed.ui.SubScreen
 import org.prauga.feed.ui.timeAgo
 
 @Composable
-fun SourcesScreen(viewModel: SourcesViewModel, initialLink: String?, onChooseTopics: () -> Unit, onBack: () -> Unit) {
+fun SourcesScreen(
+    viewModel: SourcesViewModel,
+    initialLink: String?,
+    onChooseTopics: () -> Unit,
+    onBack: () -> Unit,
+) {
     val all by viewModel.all.collectAsStateWithLifecycle()
     val adding by viewModel.adding.collectAsStateWithLifecycle()
     var link by rememberSaveable { mutableStateOf(initialLink.orEmpty()) }
@@ -60,20 +62,26 @@ fun SourcesScreen(viewModel: SourcesViewModel, initialLink: String?, onChooseTop
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(initialLink) { if (!initialLink.isNullOrBlank()) viewModel.add(initialLink) { link = "" } }
+    LaunchedEffect(initialLink) {
+        if (!initialLink.isNullOrBlank()) viewModel.add(initialLink) { link = "" }
+    }
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { m ->
             message =
                 when (m) {
                     is SourcesMessage.Added ->
                         when (val r = m.result) {
-                            is AddResult.Added -> resources.getString(R.string.sources_added, r.source.title)
-                            is AddResult.AlreadyAdded -> resources.getString(R.string.sources_already, r.source.title)
+                            is AddResult.Added ->
+                                resources.getString(R.string.sources_added, r.source.title)
+                            is AddResult.AlreadyAdded ->
+                                resources.getString(R.string.sources_already, r.source.title)
                             AddResult.NotALink -> resources.getString(R.string.sources_not_link)
                             AddResult.NoFeed -> resources.getString(R.string.sources_no_feed)
-                            is AddResult.Unreachable -> resources.getString(R.string.sources_unreachable, r.reason)
+                            is AddResult.Unreachable ->
+                                resources.getString(R.string.sources_unreachable, r.reason)
                         }
-                    is SourcesMessage.Imported -> resources.getQuantityString(R.plurals.sources_imported, m.count, m.count)
+                    is SourcesMessage.Imported ->
+                        resources.getQuantityString(R.plurals.sources_imported, m.count, m.count)
                     SourcesMessage.Exported -> resources.getString(R.string.sources_exported)
                 }
         }
@@ -85,7 +93,8 @@ fun SourcesScreen(viewModel: SourcesViewModel, initialLink: String?, onChooseTop
             context.contentResolver.openInputStream(uri)?.use { viewModel.import(it.readBytes()) }
         }
     val exporter =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/x-opml")) { uri ->
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/x-opml")) {
+            uri ->
             uri ?: return@rememberLauncherForActivityResult
             scope.launch {
                 val text = viewModel.exportText()
@@ -95,7 +104,8 @@ fun SourcesScreen(viewModel: SourcesViewModel, initialLink: String?, onChooseTop
         }
 
     val mine = all.filter { !it.fromPack }
-    val starter = all.filter { it.fromPack }.sortedWith(compareBy({ it.region }, { it.topic }, { it.title }))
+    val starter =
+        all.filter { it.fromPack }.sortedWith(compareBy({ it.region }, { it.topic }, { it.title }))
 
     SubScreen(stringResource(R.string.sources), onBack, Arrangement.spacedBy(16.dp)) {
         item(key = "add") {
@@ -106,7 +116,8 @@ fun SourcesScreen(viewModel: SourcesViewModel, initialLink: String?, onChooseTop
                 placeholder = stringResource(R.string.sources_add_hint),
                 supportingText = if (adding) stringResource(R.string.sources_adding) else message,
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                keyboardOptions =
+                    KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { viewModel.add(link) { link = "" } }),
                 trailingIcon = {
                     PvotIconButton(
@@ -121,14 +132,26 @@ fun SourcesScreen(viewModel: SourcesViewModel, initialLink: String?, onChooseTop
         }
         item(key = "actions") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PvotButton(stringResource(R.string.sources_import), onClick = { importer.launch(arrayOf("*/*")) }, style = PvotButtonStyle.Tonal, icon = painterResource(R.drawable.ic_download))
-                PvotButton(stringResource(R.string.sources_export), onClick = { exporter.launch("pvot-feed.opml") }, style = PvotButtonStyle.Tonal, icon = painterResource(R.drawable.ic_upload))
+                PvotButton(
+                    stringResource(R.string.sources_import),
+                    onClick = { importer.launch(arrayOf("*/*")) },
+                    style = PvotButtonStyle.Tonal,
+                    icon = painterResource(R.drawable.ic_download),
+                )
+                PvotButton(
+                    stringResource(R.string.sources_export),
+                    onClick = { exporter.launch("pvot-feed.opml") },
+                    style = PvotButtonStyle.Tonal,
+                    icon = painterResource(R.drawable.ic_upload),
+                )
             }
         }
         if (mine.isNotEmpty()) {
             item(key = "mine") {
                 PvotListGroup(title = stringResource(R.string.sources_yours)) {
-                    mine.forEach { source -> item { SourceRow(source, viewModel, removable = true) } }
+                    mine.forEach { source ->
+                        item { SourceRow(source, viewModel, removable = true) }
+                    }
                 }
             }
         }
@@ -141,7 +164,9 @@ fun SourcesScreen(viewModel: SourcesViewModel, initialLink: String?, onChooseTop
                         onClick = onChooseTopics,
                     )
                 }
-                starter.forEach { source -> item { SourceRow(source, viewModel, removable = false) } }
+                starter.forEach { source ->
+                    item { SourceRow(source, viewModel, removable = false) }
+                }
             }
         }
     }
@@ -158,12 +183,18 @@ private fun SourceRow(source: Source, viewModel: SourcesViewModel, removable: Bo
             SourceKind.LIST -> stringResource(R.string.kind_list)
             SourceKind.WEB -> null
         }
-    val where = listOfNotNull(source.region?.let { stringResource(it.label) }, source.topic?.let { stringResource(it.label) }, kind)
+    val where =
+        listOfNotNull(
+            source.region?.let { stringResource(it.label) },
+            source.topic?.let { stringResource(it.label) },
+            kind,
+        )
     val status =
         when {
             source.muted -> stringResource(R.string.sources_hidden)
             source.lastError != null -> stringResource(R.string.sources_failing, source.lastError!!)
-            source.lastSuccessAt != null -> stringResource(R.string.sources_updated, timeAgo(source.lastSuccessAt!!))
+            source.lastSuccessAt != null ->
+                stringResource(R.string.sources_updated, timeAgo(source.lastSuccessAt!!))
             else -> stringResource(R.string.sources_waiting)
         }
     PvotListRow(
@@ -172,7 +203,10 @@ private fun SourceRow(source: Source, viewModel: SourcesViewModel, removable: Bo
         leading = { SourceIcon(source, size = 28.dp) },
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(checked = !source.muted, onCheckedChange = { viewModel.setMuted(source, !it) })
+                Switch(
+                    checked = !source.muted,
+                    onCheckedChange = { viewModel.setMuted(source, !it) },
+                )
                 if (removable) {
                     PvotIconButton(
                         painterResource(R.drawable.ic_trash),

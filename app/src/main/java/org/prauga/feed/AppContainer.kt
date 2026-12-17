@@ -24,10 +24,20 @@ class AppContainer(context: Context) {
     private val parser = FeedParser { Xml.newPullParser() }
 
     val preferences = FeedPreferences(context)
-    val packs = StarterPacks { context.assets.open("packs/starter.json").bufferedReader().use { it.readText() } }
+    val packs = StarterPacks {
+        context.assets.open("packs/starter.json").bufferedReader().use { it.readText() }
+    }
     val feed = FeedRepository(database, fetcher, parser, preferences)
     val sources =
-        SourceRepository(database, fetcher, parser, Opml { Xml.newPullParser() }, packs, feed, preferences)
+        SourceRepository(
+            database,
+            fetcher,
+            parser,
+            Opml { Xml.newPullParser() },
+            packs,
+            feed,
+            preferences,
+        )
     val reader = ReaderRepository(database, fetcher)
     val lists = ListsRepository(database, fetcher, parser, feed)
 }

@@ -18,8 +18,27 @@ class StoryBuilderTest {
     private val c = Source(3, "https://c.org/feed", "C", SourceKind.WEB, muted = true)
     private val sources = listOf(a, b, c).associateBy { it.id }
 
-    private fun row(id: Long, source: Long, title: String, key: Long? = id, hoursAgo: Long = 1, seen: Boolean = false) =
-        ArticleRow(id, source, "https://x.org/$id", title, "", null, null, now.minusSeconds(hoursAgo * 3600).toEpochMilli(), key, if (seen) 1 else null, null)
+    private fun row(
+        id: Long,
+        source: Long,
+        title: String,
+        key: Long? = id,
+        hoursAgo: Long = 1,
+        seen: Boolean = false,
+    ) =
+        ArticleRow(
+            id,
+            source,
+            "https://x.org/$id",
+            title,
+            "",
+            null,
+            null,
+            now.minusSeconds(hoursAgo * 3600).toEpochMilli(),
+            key,
+            if (seen) 1 else null,
+            null,
+        )
 
     @Test
     fun groupsRanksAndSplitsSeen() {
@@ -40,7 +59,11 @@ class StoryBuilderTest {
 
     @Test
     fun storyWithNewArticleIsUpdated() {
-        val rows = listOf(row(1, 1, "Monsoon reaches Kerala", key = 1, seen = true), row(2, 2, "Monsoon hits Kerala", key = 1))
+        val rows =
+            listOf(
+                row(1, 1, "Monsoon reaches Kerala", key = 1, seen = true),
+                row(2, 2, "Monsoon hits Kerala", key = 1),
+            )
         val story = StoryBuilder().build(rows, sources, emptyList(), now).fresh.single()
         assertTrue(story.updated)
     }

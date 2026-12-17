@@ -10,9 +10,9 @@ import org.jsoup.nodes.Element
 import org.prauga.feed.core.feeds.LinkCleaner
 
 /**
- * Finds the article in a news page and turns it into [Block]s, leaving out menus, share
- * buttons, "read also" boxes and ads. A small take on the readability idea: score containers by
- * the text in their paragraphs, punish link-heavy and boilerplate-named ones, keep the best.
+ * Finds the article in a news page and turns it into [Block]s, leaving out menus, share buttons,
+ * "read also" boxes and ads. A small take on the readability idea: score containers by the text in
+ * their paragraphs, punish link-heavy and boilerplate-named ones, keep the best.
  */
 object Extractor {
 
@@ -62,7 +62,8 @@ object Extractor {
                     it.length in 3..80
                 }
         doc.select(JUNK).remove()
-        doc.allElements.filter { el ->
+        doc.allElements
+            .filter { el ->
                 val id = (el.className() + " " + el.id()).lowercase()
                 el != doc.body() &&
                     el.tagName() !in setOf("html", "body", "article", "main") &&
@@ -71,7 +72,10 @@ object Extractor {
             }
             .forEach { it.remove() }
 
-        val root = best(doc) ?: doc.body() ?: return Extracted(meta.title, byline, meta.imageUrl, emptyList())
+        val root =
+            best(doc)
+                ?: doc.body()
+                ?: return Extracted(meta.title, byline, meta.imageUrl, emptyList())
         val blocks = mutableListOf<Block>()
         collect(root, blocks)
         val cleaned =
@@ -133,10 +137,13 @@ object Extractor {
                 "ul",
                 "ol" ->
                     if (linkDensity(child) < 0.5)
-                        child.select("> li").forEach { paragraph(it.text(), Block.Style.BULLET, out) }
+                        child.select("> li").forEach {
+                            paragraph(it.text(), Block.Style.BULLET, out)
+                        }
                 "figure" -> {
                     image(child.selectFirst("img"))?.let { src ->
-                        val caption = child.selectFirst("figcaption")?.text()?.takeIf { it.isNotBlank() }
+                        val caption =
+                            child.selectFirst("figcaption")?.text()?.takeIf { it.isNotBlank() }
                         out += Block.Image(src, caption)
                     }
                 }
@@ -157,8 +164,10 @@ object Extractor {
     private fun image(img: Element?): String? {
         img ?: return null
         val src =
-            listOf("data-src", "data-original", "data-lazy-src", "src")
-                .firstNotNullOfOrNull { attr -> img.absUrl(attr).takeIf { it.startsWith("http") } }
+            listOf("data-src", "data-original", "data-lazy-src", "src").firstNotNullOfOrNull { attr
+                ->
+                img.absUrl(attr).takeIf { it.startsWith("http") }
+            }
                 ?: img.attr("srcset").split(',').lastOrNull()?.trim()?.substringBefore(' ')?.let {
                     img.absUrlOf(it)
                 }
@@ -177,8 +186,7 @@ object Extractor {
         return (links.toDouble() / text).coerceAtMost(1.0)
     }
 
-    private fun Element.absUrlOrAttr(attr: String): String =
-        absUrl(attr).ifEmpty { attr(attr) }
+    private fun Element.absUrlOrAttr(attr: String): String = absUrl(attr).ifEmpty { attr(attr) }
 
     private fun Element.absUrlOf(value: String): String? =
         try {

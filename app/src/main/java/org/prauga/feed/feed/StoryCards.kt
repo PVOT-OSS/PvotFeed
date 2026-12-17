@@ -23,9 +23,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -50,7 +50,12 @@ import org.prauga.feed.ui.timeAgo
 
 /** The first story: a big picture and a big headline. */
 @Composable
-fun LeadStoryCard(story: Story, onOpen: () -> Unit, onMenu: () -> Unit, modifier: Modifier = Modifier) {
+fun LeadStoryCard(
+    story: Story,
+    onOpen: () -> Unit,
+    onMenu: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     PvotCard(modifier = modifier.fillMaxWidth(), onClick = onOpen) {
         story.imageUrl?.let { url ->
             Picture(url, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
@@ -79,8 +84,17 @@ fun LeadStoryCard(story: Story, onOpen: () -> Unit, onMenu: () -> Unit, modifier
 
 /** Every other story: headline with a small picture, and other outlets' headlines below. */
 @Composable
-fun StoryCard(story: Story, onOpen: () -> Unit, onMenu: () -> Unit, modifier: Modifier = Modifier, dimmed: Boolean = false) {
-    PvotCard(modifier = modifier.fillMaxWidth().alpha(if (dimmed) 0.72f else 1f), onClick = onOpen) {
+fun StoryCard(
+    story: Story,
+    onOpen: () -> Unit,
+    onMenu: () -> Unit,
+    modifier: Modifier = Modifier,
+    dimmed: Boolean = false,
+) {
+    PvotCard(
+        modifier = modifier.fillMaxWidth().alpha(if (dimmed) 0.72f else 1f),
+        onClick = onOpen,
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Outlets(story, onMenu)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -94,7 +108,11 @@ fun StoryCard(story: Story, onOpen: () -> Unit, onMenu: () -> Unit, modifier: Mo
                     modifier = Modifier.weight(1f),
                 )
                 story.imageUrl?.let { url ->
-                    Picture(url, Modifier.size(width = 104.dp, height = 78.dp).clip(RoundedCornerShape(10.dp)))
+                    Picture(
+                        url,
+                        Modifier.size(width = 104.dp, height = 78.dp)
+                            .clip(RoundedCornerShape(10.dp)),
+                    )
                 }
             }
             AlsoReported(story)
@@ -108,7 +126,12 @@ private fun Outlets(story: Story, onMenu: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width((18 + 12 * (outlets.size.coerceAtMost(3) - 1)).dp).height(18.dp)) {
             outlets.take(3).forEachIndexed { i, source ->
-                Box(Modifier.offset(x = (12 * i).dp).clip(RoundedCornerShape(5.dp)).background(MaterialTheme.colorScheme.surface).padding(1.dp)) {
+                Box(
+                    Modifier.offset(x = (12 * i).dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(1.dp)
+                ) {
                     SourceIcon(source, size = 16.dp)
                 }
             }
@@ -179,14 +202,20 @@ fun Picture(url: String, modifier: Modifier) {
 private fun AlsoReported(story: Story) {
     val others =
         story.articles
-            .filter { it.source.id != story.lead.source.id && it.article.title.count { c -> c == ' ' } >= 3 }
+            .filter {
+                it.source.id != story.lead.source.id &&
+                    it.article.title.count { c -> c == ' ' } >= 3
+            }
             .distinctBy { it.source.id }
             .sortedByDescending { it.article.publishedAt }
             .take(2)
     if (others.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         others.forEach { other ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 SourceIcon(other.source, size = 14.dp)
                 Text(
                     other.article.title,
@@ -201,7 +230,12 @@ private fun AlsoReported(story: Story) {
 }
 
 @Composable
-fun CaughtUpCard(updatedAgo: String, showEarlier: Boolean, hasEarlier: Boolean, onToggleEarlier: () -> Unit) {
+fun CaughtUpCard(
+    updatedAgo: String,
+    showEarlier: Boolean,
+    hasEarlier: Boolean,
+    onToggleEarlier: () -> Unit,
+) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -226,7 +260,9 @@ fun CaughtUpCard(updatedAgo: String, showEarlier: Boolean, hasEarlier: Boolean, 
         )
         if (hasEarlier) {
             PvotButton(
-                stringResource(if (showEarlier) R.string.feed_hide_earlier else R.string.feed_show_earlier),
+                stringResource(
+                    if (showEarlier) R.string.feed_hide_earlier else R.string.feed_show_earlier
+                ),
                 onClick = onToggleEarlier,
                 style = PvotButtonStyle.Text,
             )

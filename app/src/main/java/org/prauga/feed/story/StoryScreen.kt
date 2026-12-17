@@ -14,9 +14,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,15 +38,29 @@ import org.prauga.feed.ui.timeAgo
 
 /** One event: the lead picture and headline, then every outlet's take, newest first. */
 @Composable
-fun StoryScreen(storyId: Long, feed: FeedRepository, onOpenArticle: (Long) -> Unit, onBack: () -> Unit) {
+fun StoryScreen(
+    storyId: Long,
+    feed: FeedRepository,
+    onOpenArticle: (Long) -> Unit,
+    onBack: () -> Unit,
+) {
     val flow = remember(storyId) { feed.observeStory(storyId) }
     val story by flow.collectAsState(initial = null)
-    LaunchedEffect(story?.id) { story?.let { s -> feed.markSeen(s.articles.map { it.article.id }) } }
+    LaunchedEffect(story?.id) {
+        story?.let { s -> feed.markSeen(s.articles.map { it.article.id }) }
+    }
     SubScreen(stringResource(R.string.story_title), onBack, Arrangement.spacedBy(12.dp)) {
         val s = story ?: return@SubScreen
         item(key = "head") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                s.imageUrl?.let { Picture(it, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp))) }
+                s.imageUrl?.let {
+                    Picture(
+                        it,
+                        Modifier.fillMaxWidth()
+                            .aspectRatio(16f / 9f)
+                            .clip(RoundedCornerShape(16.dp)),
+                    )
+                }
                 Text(
                     s.lead.article.title,
                     style = MaterialTheme.typography.headlineSmall,
@@ -64,7 +78,9 @@ fun StoryScreen(storyId: Long, feed: FeedRepository, onOpenArticle: (Long) -> Un
         val articles = s.articles.sortedByDescending { it.article.publishedAt }
         articles.forEachIndexed { index, article ->
             item(key = article.article.id) {
-                ArticleRow(article, Modifier.pvotReveal(index)) { onOpenArticle(article.article.id) }
+                ArticleRow(article, Modifier.pvotReveal(index)) {
+                    onOpenArticle(article.article.id)
+                }
             }
         }
     }
@@ -75,7 +91,10 @@ private fun ArticleRow(item: SourcedArticle, modifier: Modifier, onClick: () -> 
     PvotCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     SourceIcon(item.source, size = 18.dp)
                     Text(
                         item.source.title + " · " + timeAgo(item.article.publishedAt),
@@ -92,7 +111,9 @@ private fun ArticleRow(item: SourcedArticle, modifier: Modifier, onClick: () -> 
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
-            item.article.imageUrl?.let { Picture(it, Modifier.size(72.dp).clip(RoundedCornerShape(10.dp))) }
+            item.article.imageUrl?.let {
+                Picture(it, Modifier.size(72.dp).clip(RoundedCornerShape(10.dp)))
+            }
         }
     }
 }

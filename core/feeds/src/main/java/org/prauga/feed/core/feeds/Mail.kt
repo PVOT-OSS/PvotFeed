@@ -11,14 +11,17 @@ object Mail {
     /** "Re: [PATCH v2 1/3] arm64: dts: …" → tags ["PATCH", "v2", "1/3"], title "arm64: dts: …". */
     data class Subject(val title: String, val tags: List<String>, val reply: Boolean) {
         val version: Int?
-            get() = tags.firstNotNullOfOrNull { Regex("(?i)^v(\\d+)$").find(it)?.groupValues?.get(1)?.toInt() }
+            get() = tags.firstNotNullOfOrNull {
+                Regex("(?i)^v(\\d+)$").find(it)?.groupValues?.get(1)?.toInt()
+            }
 
         /** "1/3" → 1 to 3; the cover letter is 0/n. */
         val part: Pair<Int, Int>?
-            get() =
-                tags.firstNotNullOfOrNull { tag ->
-                    Regex("^(\\d+)/(\\d+)$").find(tag)?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
+            get() = tags.firstNotNullOfOrNull { tag ->
+                Regex("^(\\d+)/(\\d+)$").find(tag)?.let {
+                    it.groupValues[1].toInt() to it.groupValues[2].toInt()
                 }
+            }
 
         val isPatch: Boolean
             get() = tags.any { it.equals("PATCH", true) || it.startsWith("PATCH", true) }

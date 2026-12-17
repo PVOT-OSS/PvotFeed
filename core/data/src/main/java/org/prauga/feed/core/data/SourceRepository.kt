@@ -48,7 +48,8 @@ class SourceRepository(
     private val clock: () -> Instant = Instant::now,
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    fun observe(): Flow<List<Source>> = db.sources().observeAll().map { list -> list.map { it.toModel() } }
+    fun observe(): Flow<List<Source>> =
+        db.sources().observeAll().map { list -> list.map { it.toModel() } }
 
     val mutedWords: Flow<List<String>> = db.mutedWords().observe()
 
@@ -60,32 +61,40 @@ class SourceRepository(
 
     suspend fun unmuteWord(word: String) = withContext(io) { db.mutedWords().remove(word) }
 
-    suspend fun setMuted(id: Long, muted: Boolean) = withContext(io) { db.sources().setMuted(id, muted) }
+    suspend fun setMuted(id: Long, muted: Boolean) =
+        withContext(io) { db.sources().setMuted(id, muted) }
 
     suspend fun remove(id: Long) = withContext(io) { db.sources().delete(id) }
 
     suspend fun hasSources(): Boolean = withContext(io) { db.sources().count() > 0 }
 
-    /** Adds the starter sources for the chosen regions and topics, dropping pack sources no longer chosen. */
+    /**
+     * Adds the starter sources for the chosen regions and topics, dropping pack sources no longer
+     * chosen.
+     */
     suspend fun applyPacks(regions: Set<Region>, topics: Set<Topic>) =
         withContext(io) {
             val chosen = packs.select(regions, topics)
             val urls = chosen.map { it.feed }.toSet()
-            db.sources().all().filter { it.fromPack && it.feedUrl !in urls }.forEach { db.sources().delete(it.id) }
+            db.sources()
+                .all()
+                .filter { it.fromPack && it.feedUrl !in urls }
+                .forEach { db.sources().delete(it.id) }
             val now = clock().toEpochMilli()
             chosen.forEach { pack ->
-                db.sources().insert(
-                    SourceEntity(
-                        feedUrl = pack.feed,
-                        title = pack.title,
-                        kind = pack.kind.name,
-                        siteUrl = pack.site,
-                        region = pack.region.name,
-                        topic = pack.topic.name,
-                        fromPack = true,
-                        addedAt = now,
+                db.sources()
+                    .insert(
+                        SourceEntity(
+                            feedUrl = pack.feed,
+                            title = pack.title,
+                            kind = pack.kind.name,
+                            siteUrl = pack.site,
+                            region = pack.region.name,
+                            topic = pack.topic.name,
+                            fromPack = true,
+                            addedAt = now,
+                        )
                     )
-                )
             }
             preferences.regions = regions
             preferences.topics = topics
@@ -93,20 +102,25 @@ class SourceRepository(
         }
 
     /**
-     * Finds the feed behind what someone pasted or shared — a feed address, a news site, a
-     * YouTube channel, a subreddit, a Mastodon or Bluesky profile — checks it works and adds it.
+     * Finds the feed behind what someone pasted or shared — a feed address, a news site, a YouTube
+     * channel, a subreddit, a Mastodon or Bluesky profile — checks it works and adds it.
      */
     suspend fun add(input: String): AddResult =
         withContext(io) {
             val url = FeedLinks.normalise(input) ?: return@withContext AddResult.NotALink
             val found = resolve(url) ?: return@withContext lastFailure ?: AddResult.NoFeed
             val (feedUrl, kind, feed, pageIcon) = found
-            db.sources().byFeedUrl(feedUrl)?.let { return@withContext AddResult.AlreadyAdded(it.toModel()) }
+            db.sources().byFeedUrl(feedUrl)?.let {
+                return@withContext AddResult.AlreadyAdded(it.toModel())
+            }
             val isList = feed.mailingList != null || kind == SourceKind.LIST
             val entity =
                 SourceEntity(
                     feedUrl = feedUrl,
-                    title = (if (isList) listName(feed) else feed.title).ifBlank { FeedLinks.host(url) }.take(120),
+                    title =
+                        (if (isList) listName(feed) else feed.title)
+                            .ifBlank { FeedLinks.host(url) }
+                            .take(120),
                     kind = (if (isList) SourceKind.LIST else kind).name,
                     siteUrl = feed.siteUrl ?: url,
                     iconUrl = pageIcon ?: feed.iconUrl,
@@ -115,12 +129,23 @@ class SourceRepository(
             val id = db.sources().insert(entity)
             val stored = db.sources().byId(id) ?: return@withContext AddResult.NoFeed
             feeds.store(stored, feed)
-            db.sources().update(stored.copy(lastFetchedAt = clock().toEpochMilli(), lastSuccessAt = clock().toEpochMilli()))
+            db.sources()
+                .update(
+                    stored.copy(
+                        lastFetchedAt = clock().toEpochMilli(),
+                        lastSuccessAt = clock().toEpochMilli(),
+                    )
+                )
             feeds.regroup()
             AddResult.Added(stored.toModel())
         }
 
-    private data class Found(val feedUrl: String, val kind: SourceKind, val feed: ParsedFeed, val icon: String?)
+    private data class Found(
+        val feedUrl: String,
+        val kind: SourceKind,
+        val feed: ParsedFeed,
+        val icon: String?,
+    )
 
     private var lastFailure: AddResult? = null
 
@@ -128,17 +153,23 @@ class SourceRepository(
         lastFailure = null
         val kind = FeedLinks.kindOf(url)
         for (candidate in FeedLinks.direct(url)) {
-            tryFeed(candidate.url)?.let { return Found(it.first, candidate.kind, it.second, null) }
+            tryFeed(candidate.url)?.let {
+                return Found(it.first, candidate.kind, it.second, null)
+            }
         }
         when (val page = fetcher.get(url)) {
             is FetchResult.Body -> {
                 val asFeed = runCatching { parser.parse(page.bytes, page.finalUrl) }.getOrNull()
-                if (asFeed != null && asFeed.items.isNotEmpty()) return Found(url, kind, asFeed, null)
+                if (asFeed != null && asFeed.items.isNotEmpty())
+                    return Found(url, kind, asFeed, null)
                 val html = page.bytes.decodeToString()
                 val icon = runCatching { Extractor.meta(html, page.finalUrl).iconUrl }.getOrNull()
-                val candidates = FeedLinks.discover(html, page.finalUrl) + FeedLinks.guesses(page.finalUrl)
+                val candidates =
+                    FeedLinks.discover(html, page.finalUrl) + FeedLinks.guesses(page.finalUrl)
                 for (candidate in candidates.distinctBy { it.url }.take(MAX_TRIES)) {
-                    tryFeed(candidate.url)?.let { return Found(it.first, FeedLinks.kindOf(page.finalUrl), it.second, icon) }
+                    tryFeed(candidate.url)?.let {
+                        return Found(it.first, FeedLinks.kindOf(page.finalUrl), it.second, icon)
+                    }
                 }
             }
             is FetchResult.Failed -> {
@@ -174,15 +205,16 @@ class SourceRepository(
             val outlines = runCatching { opml.read(bytes) }.getOrDefault(emptyList())
             val now = clock().toEpochMilli()
             outlines.count { outline ->
-                db.sources().insert(
-                    SourceEntity(
-                        feedUrl = outline.feedUrl,
-                        title = outline.title.take(120),
-                        kind = FeedLinks.kindOf(outline.feedUrl).name,
-                        siteUrl = outline.siteUrl,
-                        addedAt = now,
-                    )
-                ) > 0
+                db.sources()
+                    .insert(
+                        SourceEntity(
+                            feedUrl = outline.feedUrl,
+                            title = outline.title.take(120),
+                            kind = FeedLinks.kindOf(outline.feedUrl).name,
+                            siteUrl = outline.siteUrl,
+                            addedAt = now,
+                        )
+                    ) > 0
             }
         }
 

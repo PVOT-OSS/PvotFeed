@@ -23,14 +23,18 @@ class FeedPreferences(context: Context) {
 
     var regions: Set<Region>
         get() =
-            prefs.getStringSet(REGIONS, null)?.mapNotNull { runCatching { Region.valueOf(it) }.getOrNull() }?.toSet()
-                ?: Region.entries.toSet()
+            prefs
+                .getStringSet(REGIONS, null)
+                ?.mapNotNull { runCatching { Region.valueOf(it) }.getOrNull() }
+                ?.toSet() ?: Region.entries.toSet()
         set(value) = prefs.edit().putStringSet(REGIONS, value.map { it.name }.toSet()).apply()
 
     var topics: Set<Topic>
         get() =
-            prefs.getStringSet(TOPICS, null)?.mapNotNull { runCatching { Topic.valueOf(it) }.getOrNull() }?.toSet()
-                ?: setOf(Topic.TOP)
+            prefs
+                .getStringSet(TOPICS, null)
+                ?.mapNotNull { runCatching { Topic.valueOf(it) }.getOrNull() }
+                ?.toSet() ?: setOf(Topic.TOP)
         set(value) = prefs.edit().putStringSet(TOPICS, value.map { it.name }.toSet()).apply()
 
     var lastRefresh: Instant?
@@ -53,15 +57,15 @@ class FeedPreferences(context: Context) {
         getLong(LAST_REFRESH, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
     }
 
-    private fun <T> observe(read: SharedPreferences.() -> T): Flow<T> =
-        callbackFlow {
-                trySend(prefs.read())
-                val listener =
-                    SharedPreferences.OnSharedPreferenceChangeListener { p, _ -> trySend(p.read()) }
-                prefs.registerOnSharedPreferenceChangeListener(listener)
-                awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-            }
-            .distinctUntilChanged()
+    private fun <T> observe(read: SharedPreferences.() -> T): Flow<T> = callbackFlow {
+        trySend(prefs.read())
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { p, _ ->
+            trySend(p.read())
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+        .distinctUntilChanged()
 
     private companion object {
         const val SETUP_DONE = "setup_done"

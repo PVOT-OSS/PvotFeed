@@ -104,5 +104,4 @@ data class ExtractedEntity(
     @ColumnInfo(name = "fetched_at") val fetchedAt: Long,
 )
 
-@Entity(tableName = "muted_words")
-data class MutedWordEntity(@PrimaryKey val word: String)
+@Entity(tableName = "muted_words") data class MutedWordEntity(@PrimaryKey val word: String)

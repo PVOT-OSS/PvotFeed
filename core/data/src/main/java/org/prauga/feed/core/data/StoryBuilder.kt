@@ -34,21 +34,23 @@ internal class StoryBuilder(private val grouper: StoryGrouper = StoryGrouper()) 
         now: Instant,
     ): FeedSnapshot {
         val muted = mutedWords.map { Regex("\\b${Regex.escape(it)}\\b", RegexOption.IGNORE_CASE) }
-        val visible =
-            rows.filter { row ->
-                val source = sources[row.sourceId]
-                source != null &&
-                    !source.muted &&
-                    source.kind != SourceKind.LIST &&
-                    muted.none { it.containsMatchIn(row.title) || it.containsMatchIn(row.summary) }
-            }
+        val visible = rows.filter { row ->
+            val source = sources[row.sourceId]
+            source != null &&
+                !source.muted &&
+                source.kind != SourceKind.LIST &&
+                muted.none { it.containsMatchIn(row.title) || it.containsMatchIn(row.summary) }
+        }
         val stories =
             visible
                 .groupBy { it.storyKey ?: it.id }
                 .map { (key, group) -> story(key, group, sources) }
         val freshSince = now.minus(FRESH_WINDOW)
-        val (candidates, seen) = stories.partition { !it.seen && it.lastUpdated.isAfter(freshSince) }
-        val ranked = candidates.sortedByDescending { StoryRanking.score(it.outlets.size, it.lastUpdated, now) }
+        val (candidates, seen) =
+            stories.partition { !it.seen && it.lastUpdated.isAfter(freshSince) }
+        val ranked = candidates.sortedByDescending {
+            StoryRanking.score(it.outlets.size, it.lastUpdated, now)
+        }
         return FeedSnapshot(
             fresh = ranked.take(FRESH_LIMIT),
             earlier = ranked.drop(FRESH_LIMIT) + seen.sortedByDescending { it.lastUpdated },
@@ -64,9 +66,17 @@ internal class StoryBuilder(private val grouper: StoryGrouper = StoryGrouper()) 
         val leadId =
             grouper.lead(
                 group.map {
-                    GroupInput(it.id, it.sourceId, it.title, it.summary, Instant.ofEpochMilli(it.publishedAt))
+                    GroupInput(
+                        it.id,
+                        it.sourceId,
+                        it.title,
+                        it.summary,
+                        Instant.ofEpochMilli(it.publishedAt),
+                    )
                 }
-            ) { it in images }
+            ) {
+                it in images
+            }
         val seenCount = articles.count { it.article.seen }
         return Story(
             id = key,

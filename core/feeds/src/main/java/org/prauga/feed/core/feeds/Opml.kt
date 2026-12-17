@@ -17,8 +17,8 @@ class Opml(private val newParser: () -> XmlPullParser) {
         val result = mutableListOf<Outline>()
         while (p.next() != XmlPullParser.END_DOCUMENT) {
             if (p.eventType != XmlPullParser.START_TAG || p.name != "outline") continue
-            val url = p.getAttributeValue(null, "xmlUrl")?.trim()?.takeIf { it.isNotEmpty() }
-                ?: continue
+            val url =
+                p.getAttributeValue(null, "xmlUrl")?.trim()?.takeIf { it.isNotEmpty() } ?: continue
             val title =
                 p.getAttributeValue(null, "title") ?: p.getAttributeValue(null, "text") ?: url
             result += Outline(title.trim(), url, p.getAttributeValue(null, "htmlUrl"))

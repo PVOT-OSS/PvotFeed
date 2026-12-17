@@ -49,7 +49,8 @@ class FeedParserTest {
 
     @Test
     fun mailingList() {
-        val feed = parser.parse(fixture("lore.xml"), "https://lore.kernel.org/example-list/new.atom")
+        val feed =
+            parser.parse(fixture("lore.xml"), "https://lore.kernel.org/example-list/new.atom")
         assertEquals("example-list@vger.kernel.org", feed.mailingList)
         val message = feed.items.single()
         assertEquals("urn:uuid:reply", message.id)
@@ -82,7 +83,10 @@ class FeedParserTest {
         val body =
             """<rss><channel><title>t</title><item><title>zakir-naik-irf-ban-extended</title>
             <link>https://a.org/1</link></item></channel></rss>"""
-        assertEquals("Zakir naik irf ban extended", parser.parse(body.toByteArray(), "https://a.org").items.single().title)
+        assertEquals(
+            "Zakir naik irf ban extended",
+            parser.parse(body.toByteArray(), "https://a.org").items.single().title,
+        )
     }
 
     @Test(expected = FeedFormatException::class)
@@ -98,7 +102,10 @@ class FeedParserTest {
             <media:content url="https://a.org/small.jpg" width="140" medium="image"/>
             <media:content url="https://a.org/big.jpg" width="460" medium="image"/>
             </item></channel></rss>"""
-        assertEquals("https://a.org/big.jpg", parser.parse(body.toByteArray(), "https://a.org").items.single().imageUrl)
+        assertEquals(
+            "https://a.org/big.jpg",
+            parser.parse(body.toByteArray(), "https://a.org").items.single().imageUrl,
+        )
     }
 
     @Test

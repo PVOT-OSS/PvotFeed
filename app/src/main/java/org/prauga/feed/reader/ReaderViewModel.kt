@@ -29,7 +29,8 @@ class ReaderViewModel(
     private val _state = MutableStateFlow(ReaderState())
     val state: StateFlow<ReaderState> = _state.asStateFlow()
 
-    val textScale: StateFlow<Float> = preferences.textScale.stateIn(viewModelScope, SharingStarted.Eagerly, 1f)
+    val textScale: StateFlow<Float> =
+        preferences.textScale.stateIn(viewModelScope, SharingStarted.Eagerly, 1f)
 
     init {
         viewModelScope.launch {

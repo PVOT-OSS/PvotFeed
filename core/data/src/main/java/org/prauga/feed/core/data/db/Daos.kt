@@ -54,7 +54,9 @@ interface ArticleDao {
     @Query("SELECT * FROM articles WHERE id IN (:ids)")
     suspend fun byIds(ids: List<Long>): List<ArticleEntity>
 
-    @Query("UPDATE articles SET read_at = :at, seen_at = :at WHERE id IN (:ids) AND read_at IS NULL")
+    @Query(
+        "UPDATE articles SET read_at = :at, seen_at = :at WHERE id IN (:ids) AND read_at IS NULL"
+    )
     suspend fun markAllRead(ids: List<Long>, at: Long)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)

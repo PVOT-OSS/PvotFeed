@@ -15,7 +15,9 @@ object FeedLinks {
     /** Normalises typed text into a URL, or null when it can't be one. */
     fun normalise(input: String): String? {
         var text = input.trim()
-        Regex("https?://\\S+").find(text)?.let { text = it.value.trimEnd('.', ',', ';', ':', '!', '?', ')', ']', '\'', '"') }
+        Regex("https?://\\S+").find(text)?.let {
+            text = it.value.trimEnd('.', ',', ';', ':', '!', '?', ')', ']', '\'', '"')
+        }
         if (text.isEmpty() || ' ' in text) return null
         if (!text.startsWith("http://") && !text.startsWith("https://")) text = "https://$text"
         return try {
@@ -51,7 +53,8 @@ object FeedLinks {
             SourceKind.YOUTUBE -> {
                 val query = query(url)
                 when {
-                    path.startsWith("/feeds/videos.xml") -> listOf(Candidate(url, SourceKind.YOUTUBE))
+                    path.startsWith("/feeds/videos.xml") ->
+                        listOf(Candidate(url, SourceKind.YOUTUBE))
                     segments.getOrNull(0) == "channel" && segments.size >= 2 ->
                         listOf(youtube("channel_id=${segments[1]}"))
                     segments.getOrNull(0) == "playlist" && query["list"] != null ->
@@ -82,13 +85,14 @@ object FeedLinks {
                 else emptyList()
             SourceKind.MASTODON ->
                 if (path.endsWith(".rss")) listOf(Candidate(url, SourceKind.MASTODON))
-                else
-                    listOf(Candidate("https://$host/${segments.first()}.rss", SourceKind.MASTODON))
+                else listOf(Candidate("https://$host/${segments.first()}.rss", SourceKind.MASTODON))
             SourceKind.LIST ->
                 when {
                     path.endsWith(".atom") -> listOf(Candidate(url, SourceKind.LIST))
                     segments.isNotEmpty() ->
-                        listOf(Candidate("https://$host/${segments.first()}/new.atom", SourceKind.LIST))
+                        listOf(
+                            Candidate("https://$host/${segments.first()}/new.atom", SourceKind.LIST)
+                        )
                     else -> emptyList()
                 }
             SourceKind.WEB -> emptyList()
@@ -98,7 +102,15 @@ object FeedLinks {
     /** Common feed paths to try on a site that doesn't announce its feed. */
     fun guesses(url: String): List<Candidate> {
         val root = "https://${host(url)}"
-        return listOf("/feed", "/rss", "/feed.xml", "/rss.xml", "/atom.xml", "/index.xml", "/feeds/posts/default")
+        return listOf(
+                "/feed",
+                "/rss",
+                "/feed.xml",
+                "/rss.xml",
+                "/atom.xml",
+                "/index.xml",
+                "/feeds/posts/default",
+            )
             .map { Candidate(root + it, SourceKind.WEB) }
     }
 
@@ -106,8 +118,7 @@ object FeedLinks {
     fun discover(html: String, pageUrl: String): List<Candidate> {
         val doc = Jsoup.parse(html, pageUrl)
         val kind = kindOf(pageUrl)
-        return doc
-            .select("link[rel~=(?i)alternate][href]")
+        return doc.select("link[rel~=(?i)alternate][href]")
             .filter { link ->
                 val type = link.attr("type").lowercase()
                 "rss" in type || "atom" in type || "feed+json" in type || type == "application/json"
@@ -142,10 +153,17 @@ object FeedLinks {
 
     private fun query(url: String): Map<String, String> =
         try {
-            URI(url).rawQuery.orEmpty().split('&').mapNotNull {
-                val (k, v) = it.split('=', limit = 2).takeIf { p -> p.size == 2 } ?: return@mapNotNull null
-                k to v
-            }.toMap()
+            URI(url)
+                .rawQuery
+                .orEmpty()
+                .split('&')
+                .mapNotNull {
+                    val (k, v) =
+                        it.split('=', limit = 2).takeIf { p -> p.size == 2 }
+                            ?: return@mapNotNull null
+                    k to v
+                }
+                .toMap()
         } catch (_: Exception) {
             emptyMap()
         }

@@ -78,8 +78,10 @@ class StoryGrouperTest {
 
     @Test
     fun distantInTimeDoNotMerge() {
-        val x = a(1, "Earthquake of magnitude 6.1 strikes Nepal, tremors felt in Delhi", hoursAgo = 1)
-        val y = a(2, "Earthquake of magnitude 6.1 strikes Nepal, tremors felt in Delhi", hoursAgo = 60)
+        val x =
+            a(1, "Earthquake of magnitude 6.1 strikes Nepal, tremors felt in Delhi", hoursAgo = 1)
+        val y =
+            a(2, "Earthquake of magnitude 6.1 strikes Nepal, tremors felt in Delhi", hoursAgo = 60)
         val groups = StoryGrouper().group(listOf(x, y))
         assertNotEquals(groups[x.id], groups[y.id])
     }
@@ -89,7 +91,10 @@ class StoryGrouperTest {
         val teaser = a(1, "Will the monsoon arrive early in Kerala this year?")
         val plain = a(2, "Monsoon arrives in Kerala three days early, IMD says")
         val noPicture = a(3, "Monsoon arrives in Kerala three days early: IMD")
-        val lead = StoryGrouper().lead(listOf(teaser, plain, noPicture)) { it == plain.id || it == teaser.id }
+        val lead =
+            StoryGrouper().lead(listOf(teaser, plain, noPicture)) {
+                it == plain.id || it == teaser.id
+            }
         assertEquals(plain.id, lead)
     }
 
@@ -97,7 +102,11 @@ class StoryGrouperTest {
     fun leadAvoidsWatchTeasersAndTagTitles() {
         val watch = a(1, "PM Modi Inaugurates Namma Metro's Pink Line, Rides Train | Watch")
         val tag = a(2, "Bengaluru metro pink line")
-        val plain = a(3, "PM Modi flags off Bengaluru Metro's Pink Line, takes a ride with the chief minister")
+        val plain =
+            a(
+                3,
+                "PM Modi flags off Bengaluru Metro's Pink Line, takes a ride with the chief minister",
+            )
         val lead = StoryGrouper().lead(listOf(watch, tag, plain)) { true }
         assertEquals(plain.id, lead)
     }

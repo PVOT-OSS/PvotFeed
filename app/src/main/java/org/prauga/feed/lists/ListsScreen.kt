@@ -43,7 +43,12 @@ import org.prauga.feed.ui.timeAgo
 
 /** Every followed list's threads, newest activity first; unread ones stand out. */
 @Composable
-fun ListsScreen(lists: ListsRepository, onOpenThread: (MailThread) -> Unit, onAddList: () -> Unit, onBack: () -> Unit) {
+fun ListsScreen(
+    lists: ListsRepository,
+    onOpenThread: (MailThread) -> Unit,
+    onAddList: () -> Unit,
+    onBack: () -> Unit,
+) {
     val all by remember { lists.observeThreads() }.collectAsState(initial = null)
     val sources by remember { lists.observeLists() }.collectAsState(initial = emptyList())
     var only by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -51,9 +56,14 @@ fun ListsScreen(lists: ListsRepository, onOpenThread: (MailThread) -> Unit, onAd
     SubScreen(stringResource(R.string.lists_title), onBack, Arrangement.spacedBy(10.dp)) {
         if (sources.size > 1) {
             item(key = "filter") {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     Pill(stringResource(R.string.lists_all), only == null, { only = null })
-                    sources.forEach { s -> Pill(s.title, only == s.id, { only = if (only == s.id) null else s.id }) }
+                    sources.forEach { s ->
+                        Pill(s.title, only == s.id, { only = if (only == s.id) null else s.id })
+                    }
                 }
             }
         }
@@ -67,7 +77,13 @@ fun ListsScreen(lists: ListsRepository, onOpenThread: (MailThread) -> Unit, onAd
                 )
             }
         }
-        threads.forEach { thread -> item(key = thread.key) { ThreadCard(thread, showList = sources.size > 1 && only == null) { onOpenThread(thread) } } }
+        threads.forEach { thread ->
+            item(key = thread.key) {
+                ThreadCard(thread, showList = sources.size > 1 && only == null) {
+                    onOpenThread(thread)
+                }
+            }
+        }
     }
 }
 
@@ -76,11 +92,23 @@ private fun ThreadCard(thread: MailThread, showList: Boolean, onClick: () -> Uni
     val unread = thread.unread > 0
     PvotCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (unread) Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (unread)
+                    Box(
+                        Modifier.size(8.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
                 Tags(thread.tags, thread.parts)
                 Text(
-                    listOfNotNull(if (showList) thread.list.title else null, timeAgo(thread.lastActivity)).joinToString(" · "),
+                    listOfNotNull(
+                            if (showList) thread.list.title else null,
+                            timeAgo(thread.lastActivity),
+                        )
+                        .joinToString(" · "),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -96,11 +124,20 @@ private fun ThreadCard(thread: MailThread, showList: Boolean, onClick: () -> Uni
             )
             val counts =
                 listOfNotNull(
-                    pluralStringResource(R.plurals.lists_messages, thread.messages.size, thread.messages.size),
-                    if (unread && thread.unread < thread.messages.size) pluralStringResource(R.plurals.lists_new, thread.unread, thread.unread) else null,
+                    pluralStringResource(
+                        R.plurals.lists_messages,
+                        thread.messages.size,
+                        thread.messages.size,
+                    ),
+                    if (unread && thread.unread < thread.messages.size)
+                        pluralStringResource(R.plurals.lists_new, thread.unread, thread.unread)
+                    else null,
                 )
             Text(
-                (thread.people.take(3).joinToString(", ") + if (thread.people.size > 3) " +${thread.people.size - 3}" else "") + " · " + counts.joinToString(" · "),
+                (thread.people.take(3).joinToString(", ") +
+                    if (thread.people.size > 3) " +${thread.people.size - 3}" else "") +
+                    " · " +
+                    counts.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -113,13 +150,18 @@ private fun ThreadCard(thread: MailThread, showList: Boolean, onClick: () -> Uni
 /** "PATCH v2 · 3 patches" as small chips. */
 @Composable
 fun Tags(tags: List<String>, parts: Int?) {
-    val words = tags.take(3) + listOfNotNull(parts?.let { pluralStringResource(R.plurals.lists_patches, it, it) })
+    val words =
+        tags.take(3) +
+            listOfNotNull(parts?.let { pluralStringResource(R.plurals.lists_patches, it, it) })
     words.forEach { word ->
         Text(
             word,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 6.dp, vertical = 2.dp),
+            modifier =
+                Modifier.clip(RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
         )
     }
 }

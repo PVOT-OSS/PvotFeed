@@ -15,7 +15,21 @@ class ThreadBuilderTest {
     private var n = 0L
 
     private fun msg(guid: String, title: String, replyTo: String? = null, minute: Long = n) =
-        ArticleRow(++n, 1, "https://lore.kernel.org/x/$guid/", title, "", null, "Author $guid", Instant.parse("2026-11-13T10:00:00Z").plusSeconds(minute * 60).toEpochMilli(), null, null, null, guid, replyTo)
+        ArticleRow(
+            ++n,
+            1,
+            "https://lore.kernel.org/x/$guid/",
+            title,
+            "",
+            null,
+            "Author $guid",
+            Instant.parse("2026-11-13T10:00:00Z").plusSeconds(minute * 60).toEpochMilli(),
+            null,
+            null,
+            null,
+            guid,
+            replyTo,
+        )
 
     @Test
     fun seriesAndRepliesFormOneThread() {
