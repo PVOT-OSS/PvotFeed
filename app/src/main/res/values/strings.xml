@@ -52,6 +52,8 @@
     <string name="reader_text_size">Text size</string>
     <string name="reader_by">By %1$s</string>
     <string name="reader_minutes">%1$d min read</string>
+    <string name="reader_by_minutes">%1$s · %2$s</string>
+    <string name="reader_source_time">%1$s · %2$s</string>
 
     <string name="sources_add_hint">Paste a link: site, YouTube, Reddit, Mastodon, Bluesky</string>
     <string name="sources_add">Add</string>

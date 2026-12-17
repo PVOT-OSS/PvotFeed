@@ -7,7 +7,6 @@
     <ID>CyclomaticComplexMethod:ThreadScreen.kt:private fun layout: List&lt;Part&gt;</ID>
     <ID>LambdaParameterEventTrailing:StoryScreen.kt:onClick: () -&gt; Unit</ID>
     <ID>LongMethod:FeedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FeedScreen</ID>
-    <ID>LongMethod:ReaderScreen.kt:@Composable fun ReaderScreen</ID>
     <ID>LongMethod:SettingsScreen.kt:@Composable fun AboutScreen</ID>
     <ID>LongMethod:SettingsScreen.kt:@Composable fun SettingsScreen</ID>
     <ID>LongMethod:SourcesScreen.kt:@Composable fun SourcesScreen</ID>
@@ -22,11 +21,9 @@
     <ID>MagicNumber:FeedViewModel.kt:FeedViewModel$800</ID>
     <ID>MagicNumber:ListsScreen.kt:3</ID>
     <ID>MagicNumber:ReaderScreen.kt:0.7f</ID>
-    <ID>MagicNumber:ReaderScreen.kt:1.55f</ID>
     <ID>MagicNumber:ReaderScreen.kt:16f</ID>
     <ID>MagicNumber:ReaderScreen.kt:3</ID>
     <ID>MagicNumber:ReaderScreen.kt:6</ID>
-    <ID>MagicNumber:ReaderScreen.kt:8</ID>
     <ID>MagicNumber:ReaderScreen.kt:9f</ID>
     <ID>MagicNumber:SettingsScreen.kt:0.05f</ID>
     <ID>MagicNumber:SettingsScreen.kt:0.9f</ID>
@@ -48,7 +45,6 @@
     <ID>ModifierMissing:FeedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FeedScreen</ID>
     <ID>ModifierMissing:ListsScreen.kt:@Composable fun ListsScreen</ID>
     <ID>ModifierMissing:ListsScreen.kt:@Composable fun Tags</ID>
-    <ID>ModifierMissing:ReaderScreen.kt:@Composable fun ReaderScreen</ID>
     <ID>ModifierMissing:SettingsScreen.kt:@Composable fun AboutScreen</ID>
     <ID>ModifierMissing:SettingsScreen.kt:@Composable fun SettingsScreen</ID>
     <ID>ModifierMissing:SourcesScreen.kt:@Composable fun SourcesScreen</ID>

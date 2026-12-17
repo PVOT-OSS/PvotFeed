@@ -47,6 +47,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.prauga.feed.R
+import org.prauga.feed.core.data.ReaderArticle
 import org.prauga.feed.core.data.ReaderContent
 import org.prauga.feed.core.reader.Block
 import org.prauga.feed.feed.Picture
@@ -57,31 +58,21 @@ import org.prauga.feed.ui.shareLink
 @Composable
 fun ReaderScreen(viewModel: ReaderViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val scale by viewModel.textScale.collectAsStateWithLifecycle()
+    ReaderLayout(state, viewModel::onEvent, onBack)
+}
+
+@Composable
+private fun ReaderLayout(
+    state: ReaderUiState,
+    onEvent: (ReaderEvent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val article = state.article
     PvotScreenScaffold(
-        topBar = {
-            PvotTopBar(article?.source?.title ?: "", onBack = onBack, compact = true) {
-                PvotTopBarAction(
-                    painterResource(R.drawable.ic_text_size),
-                    stringResource(R.string.reader_text_size),
-                    { viewModel.changeText(if (scale >= 1.55f) -8 else 1) },
-                )
-                if (article != null) {
-                    PvotTopBarAction(
-                        painterResource(R.drawable.ic_share),
-                        stringResource(R.string.story_share),
-                        { shareLink(context, article.title, article.url) },
-                    )
-                    PvotTopBarAction(
-                        painterResource(R.drawable.ic_external),
-                        stringResource(R.string.story_open_original),
-                        { openLink(context, article.url) },
-                    )
-                }
-            }
-        }
+        modifier = modifier,
+        topBar = { ReaderTopBar(article, onEvent, onBack) },
     ) { padding ->
         PvotScreen(
             contentPadding =
@@ -95,48 +86,7 @@ fun ReaderScreen(viewModel: ReaderViewModel, onBack: () -> Unit) {
             if (article == null) return@PvotScreen
             val content = state.content
             val full = (content as? ReaderContent.Full)?.extracted
-            item(key = "title") {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        SourceIcon(article.source, size = 20.dp)
-                        Box(Modifier.width(8.dp))
-                        Text(
-                            article.source.title +
-                                " · " +
-                                DateTimeFormatter.ofLocalizedDateTime(
-                                        FormatStyle.MEDIUM,
-                                        FormatStyle.SHORT,
-                                    )
-                                    .format(article.publishedAt.atZone(ZoneId.systemDefault())),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Text(
-                        article.title,
-                        style =
-                            MaterialTheme.typography.headlineMedium.copy(
-                                fontSize = MaterialTheme.typography.headlineMedium.fontSize * scale
-                            ),
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    val byline = full?.byline ?: article.author
-                    val minutes = full?.let { (it.wordCount / 220).coerceAtLeast(1) }
-                    val meta =
-                        listOfNotNull(
-                            byline?.let { stringResource(R.string.reader_by, it) },
-                            minutes?.let { stringResource(R.string.reader_minutes, it) },
-                        )
-                    if (meta.isNotEmpty()) {
-                        Text(
-                            meta.joinToString(" · "),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
+            item(key = "title") { ArticleHeader(article, full?.byline, state) }
             val hero = full?.imageUrl ?: article.imageUrl
             if (hero != null) {
                 item(key = "hero") {
@@ -151,25 +101,14 @@ fun ReaderScreen(viewModel: ReaderViewModel, onBack: () -> Unit) {
             when (content) {
                 null -> item(key = "loading") { Loading() }
                 is ReaderContent.SummaryOnly -> {
-                    item(key = "summary") { Paragraph(article.summary, scale) }
+                    item(key = "summary") { Paragraph(article.summary, state.textScale) }
                     item(key = "failed") {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                stringResource(R.string.reader_failed, content.reason),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            PvotButton(
-                                stringResource(R.string.story_open_original),
-                                onClick = { openLink(context, article.url) },
-                                style = PvotButtonStyle.Tonal,
-                            )
-                        }
+                        Unreadable(content.reason, onOpen = { openLink(context, article.url) })
                     }
                 }
                 is ReaderContent.Full -> {
                     content.extracted.blocks.forEachIndexed { i, block ->
-                        item(key = "b$i") { BlockView(block, scale) }
+                        item(key = "b$i") { BlockView(block, state.textScale) }
                     }
                     item(key = "original") {
                         PvotButton(
@@ -182,6 +121,100 @@ fun ReaderScreen(viewModel: ReaderViewModel, onBack: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ReaderTopBar(
+    article: ReaderArticle?,
+    onEvent: (ReaderEvent) -> Unit,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    PvotTopBar(article?.source?.title ?: "", onBack = onBack, compact = true) {
+        PvotTopBarAction(
+            painterResource(R.drawable.ic_text_size),
+            stringResource(R.string.reader_text_size),
+            { onEvent(ReaderEvent.CycleTextSize) },
+        )
+        if (article != null) {
+            PvotTopBarAction(
+                painterResource(R.drawable.ic_share),
+                stringResource(R.string.story_share),
+                { shareLink(context, article.title, article.url) },
+            )
+            PvotTopBarAction(
+                painterResource(R.drawable.ic_external),
+                stringResource(R.string.story_open_original),
+                { openLink(context, article.url) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ArticleHeader(article: ReaderArticle, byline: String?, state: ReaderUiState) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SourceIcon(article.source, size = 20.dp)
+            Box(Modifier.width(8.dp))
+            Text(
+                stringResource(
+                    R.string.reader_source_time,
+                    article.source.title,
+                    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+                        .format(article.publishedAt.atZone(ZoneId.systemDefault())),
+                ),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            article.title,
+            style =
+                MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = MaterialTheme.typography.headlineMedium.fontSize * state.textScale
+                ),
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        val by = byline ?: article.author
+        val minutes = state.minutes
+        val meta =
+            when {
+                by != null && minutes != null ->
+                    stringResource(
+                        R.string.reader_by_minutes,
+                        by,
+                        stringResource(R.string.reader_minutes, minutes),
+                    )
+                by != null -> stringResource(R.string.reader_by, by)
+                minutes != null -> stringResource(R.string.reader_minutes, minutes)
+                else -> null
+            }
+        if (meta != null) {
+            Text(
+                meta,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Unreadable(reason: String, onOpen: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.reader_failed, reason),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        PvotButton(
+            stringResource(R.string.story_open_original),
+            onClick = onOpen,
+            style = PvotButtonStyle.Tonal,
+        )
     }
 }
 
