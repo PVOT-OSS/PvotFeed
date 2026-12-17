@@ -79,16 +79,11 @@ interface ArticleDao {
     @Query("UPDATE articles SET image_url = :url, image_checked = 1 WHERE id = :id")
     suspend fun setImage(id: Long, url: String?)
 
-    @Query("UPDATE articles SET image_checked = 1 WHERE id = :id")
-    suspend fun setImageChecked(id: Long)
-
     @Query("SELECT image_checked FROM articles WHERE id = :id")
     suspend fun imageChecked(id: Long): Boolean
 
     @Query("DELETE FROM articles WHERE published_at < :before")
     suspend fun deleteOlderThan(before: Long)
-
-    @Query("SELECT COUNT(*) FROM articles") suspend fun count(): Int
 }
 
 @Dao

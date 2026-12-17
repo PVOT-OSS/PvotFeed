@@ -82,7 +82,6 @@ internal class StoryBuilder(private val grouper: StoryGrouper = StoryGrouper()) 
             id = key,
             lead = articles.first { it.article.id == leadId },
             articles = articles,
-            firstSeen = articles.first().article.publishedAt,
             lastUpdated = articles.last().article.publishedAt,
             seen = seenCount == articles.size,
             updated = seenCount in 1 until articles.size,

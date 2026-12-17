@@ -49,10 +49,6 @@ class FeedPreferences(context: Context) {
     fun setBackgroundRefresh(value: Boolean) =
         prefs.edit().putBoolean(BACKGROUND_REFRESH, value).apply()
 
-    val lastRefreshFlow: Flow<Instant?> = observe {
-        getLong(LAST_REFRESH, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
-    }
-
     private fun <T> observe(read: SharedPreferences.() -> T): Flow<T> = callbackFlow {
         trySend(prefs.read())
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { p, _ ->

@@ -29,7 +29,6 @@ data class Story(
     val id: Long,
     val lead: SourcedArticle,
     val articles: List<SourcedArticle>,
-    val firstSeen: Instant,
     val lastUpdated: Instant,
     /** Every article in the story has been on screen. */
     val seen: Boolean = false,
@@ -42,10 +41,3 @@ data class Story(
     val imageUrl: String?
         get() = lead.article.imageUrl ?: articles.firstNotNullOfOrNull { it.article.imageUrl }
 }
-
-enum class MuteKind {
-    SOURCE,
-    WORD,
-}
-
-data class Mute(val kind: MuteKind, val value: String)

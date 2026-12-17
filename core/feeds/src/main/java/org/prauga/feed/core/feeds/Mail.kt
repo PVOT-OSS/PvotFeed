@@ -22,9 +22,6 @@ object Mail {
                     it.groupValues[1].toInt() to it.groupValues[2].toInt()
                 }
             }
-
-        val isPatch: Boolean
-            get() = tags.any { it.equals("PATCH", true) || it.startsWith("PATCH", true) }
     }
 
     fun subject(raw: String): Subject {

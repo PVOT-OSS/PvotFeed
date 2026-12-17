@@ -54,7 +54,7 @@ class StoryGrouper(
 
         val edges = ArrayList<Triple<Int, Int, Double>>()
         val seen = HashSet<Long>()
-        for ((word, list) in index) {
+        for (list in index.values) {
             if (list.size > commonLimit) continue
             for (a in list.indices) for (b in a + 1 until list.size) {
                 val i = list[a]
@@ -72,7 +72,6 @@ class StoryGrouper(
                 val sim = cosine(x.vector, y.vector)
                 if (sim >= threshold) edges += Triple(i, j, sim)
             }
-            if (word.isEmpty()) break
         }
         edges.sortByDescending { it.third }
 
