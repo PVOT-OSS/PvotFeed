@@ -176,4 +176,6 @@ org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3
 org.jetbrains:annotations:23.0.0
 org.jsoup:jsoup:1.21.2
 org.jspecify:jspecify:1.0.0
+org.prauga.cloud:sdk-agent:0.1.0
+org.prauga.cloud:sdk-api:0.1.0
 org.slf4j:slf4j-api:2.0.16

@@ -81,6 +81,91 @@
 |         +--- androidx.compose.ui:ui-text:1.11.0 (c)
 |         +--- androidx.compose.ui:ui-unit:1.11.0 (c)
 |         \--- androidx.compose.ui:ui-util:1.11.0 (c)
++--- org.prauga.cloud:sdk-agent:0.1.0
+|    +--- org.prauga.cloud:sdk-api:0.1.0
+|    |    +--- androidx.core:core-ktx:1.19.1
+|    |    |    +--- androidx.core:core:1.19.1
+|    |    |    |    +--- androidx.annotation:annotation:1.10.0 (*)
+|    |    |    |    +--- androidx.annotation:annotation-experimental:1.4.1 -> 1.5.0 (*)
+|    |    |    |    +--- androidx.collection:collection:1.4.2 -> 1.5.0 (*)
+|    |    |    |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.1.0
+|    |    |    |    |    +--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
+|    |    |    |    |    \--- com.google.guava:listenablefuture:1.0
+|    |    |    |    +--- androidx.core:core-viewtree:1.0.0
+|    |    |    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib -> 2.4.21 (*)
+|    |    |    |    |    \--- org.jetbrains.kotlin:kotlin-stdlib:1.8.22 -> 2.4.21 (c)
+|    |    |    |    +--- androidx.interpolator:interpolator:1.0.0
+|    |    |    |    |    \--- androidx.annotation:annotation:1.0.0 -> 1.10.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.10.0 -> 2.11.0
+|    |    |    |    |    \--- androidx.lifecycle:lifecycle-common-jvm:2.11.0
+|    |    |    |    |         +--- androidx.annotation:annotation:1.9.1 -> 1.10.0 (*)
+|    |    |    |    |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
+|    |    |    |    |         +--- org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+|    |    |    |    |         +--- org.jspecify:jspecify:1.0.0
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-common-java8:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-livedata:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-livedata-core:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-runtime:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-runtime-compose:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-runtime-ktx:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-service:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0 (c)
+|    |    |    |    |         \--- androidx.lifecycle:lifecycle-process:2.11.0 (c)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.10.0 -> 2.11.0
+|    |    |    |    |    \--- androidx.lifecycle:lifecycle-runtime-android:2.11.0
+|    |    |    |    |         +--- androidx.annotation:annotation:1.9.1 -> 1.10.0 (*)
+|    |    |    |    |         +--- androidx.arch.core:core-common:2.2.0
+|    |    |    |    |         |    \--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
+|    |    |    |    |         +--- androidx.arch.core:core-runtime:2.2.0
+|    |    |    |    |         |    +--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
+|    |    |    |    |         |    \--- androidx.arch.core:core-common:2.2.0 (*)
+|    |    |    |    |         +--- androidx.collection:collection:1.5.0 (*)
+|    |    |    |    |         +--- androidx.core:core-viewtree:1.0.0 (*)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-common:2.11.0 (*)
+|    |    |    |    |         +--- androidx.profileinstaller:profileinstaller:1.4.0 -> 1.4.1
+|    |    |    |    |         |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
+|    |    |    |    |         |    +--- androidx.concurrent:concurrent-futures:1.1.0 (*)
+|    |    |    |    |         |    +--- androidx.startup:startup-runtime:1.1.1
+|    |    |    |    |         |    |    +--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
+|    |    |    |    |         |    |    \--- androidx.tracing:tracing:1.0.0 -> 1.2.0
+|    |    |    |    |         |    |         +--- androidx.annotation:annotation:1.2.0 -> 1.10.0 (*)
+|    |    |    |    |         |    |         \--- androidx.tracing:tracing-ktx:1.2.0 (c)
+|    |    |    |    |         |    \--- com.google.guava:listenablefuture:1.0
+|    |    |    |    |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
+|    |    |    |    |         +--- org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0 -> 1.11.0 (*)
+|    |    |    |    |         +--- org.jspecify:jspecify:1.0.0
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-common:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-common-java8:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-livedata:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-livedata-core:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-runtime-compose:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-runtime-ktx:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-service:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0 (c)
+|    |    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0 (c)
+|    |    |    |    |         \--- androidx.lifecycle:lifecycle-process:2.11.0 (c)
+|    |    |    |    +--- androidx.tracing:tracing:1.2.0 (*)
+|    |    |    |    +--- androidx.versionedparcelable:versionedparcelable:1.1.1
+|    |    |    |    |    +--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
+|    |    |    |    |    \--- androidx.collection:collection:1.0.0 -> 1.5.0 (*)
+|    |    |    |    +--- com.google.guava:listenablefuture:1.0
+|    |    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
+|    |    |    |    +--- org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
+|    |    |    |    +--- org.jspecify:jspecify:1.0.0
+|    |    |    |    \--- androidx.core:core-ktx:1.19.1 (c)
+|    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
+|    |    |    \--- androidx.core:core:1.19.1 (c)
+|    |    \--- org.jetbrains.kotlin:kotlin-stdlib:2.4.21 (*)
+|    \--- org.jetbrains.kotlin:kotlin-stdlib:2.4.21 (*)
 +--- project ':core:data'
 |    +--- project ':core:model'
 |    |    \--- org.jetbrains.kotlin:kotlin-stdlib:2.4.21 (*)
@@ -181,10 +266,7 @@
 |    |    \--- androidx.room:room-runtime-android:2.8.5
 |    |         +--- androidx.annotation:annotation:1.9.1 -> 1.10.0 (*)
 |    |         +--- androidx.annotation:annotation-experimental:1.5.0 (*)
-|    |         +--- androidx.arch.core:core-runtime:2.2.0
-|    |         |    +--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
-|    |         |    \--- androidx.arch.core:core-common:2.2.0
-|    |         |         \--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
+|    |         +--- androidx.arch.core:core-runtime:2.2.0 (*)
 |    |         +--- androidx.collection:collection:1.5.0 (*)
 |    |         +--- androidx.room:room-common:2.8.5
 |    |         |    \--- androidx.room:room-common-jvm:2.8.5
@@ -221,84 +303,7 @@
 +--- com.prauga.pvot:design-system:1.0.0
 |    +--- androidx.compose:compose-bom:2026.02.01 (*)
 |    +--- androidx.compose.ui:ui-tooling-preview -> 1.11.0 (*)
-|    +--- androidx.core:core-ktx:1.17.0 -> 1.19.1
-|    |    +--- androidx.core:core:1.19.1
-|    |    |    +--- androidx.annotation:annotation:1.10.0 (*)
-|    |    |    +--- androidx.annotation:annotation-experimental:1.4.1 -> 1.5.0 (*)
-|    |    |    +--- androidx.collection:collection:1.4.2 -> 1.5.0 (*)
-|    |    |    +--- androidx.concurrent:concurrent-futures:1.0.0 -> 1.1.0
-|    |    |    |    +--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
-|    |    |    |    \--- com.google.guava:listenablefuture:1.0
-|    |    |    +--- androidx.core:core-viewtree:1.0.0
-|    |    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib -> 2.4.21 (*)
-|    |    |    |    \--- org.jetbrains.kotlin:kotlin-stdlib:1.8.22 -> 2.4.21 (c)
-|    |    |    +--- androidx.interpolator:interpolator:1.0.0
-|    |    |    |    \--- androidx.annotation:annotation:1.0.0 -> 1.10.0 (*)
-|    |    |    +--- androidx.lifecycle:lifecycle-common:2.10.0 -> 2.11.0
-|    |    |    |    \--- androidx.lifecycle:lifecycle-common-jvm:2.11.0
-|    |    |    |         +--- androidx.annotation:annotation:1.9.1 -> 1.10.0 (*)
-|    |    |    |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
-|    |    |    |         +--- org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
-|    |    |    |         +--- org.jspecify:jspecify:1.0.0
-|    |    |    |         +--- androidx.lifecycle:lifecycle-common-java8:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-livedata:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-livedata-core:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-runtime:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-runtime-compose:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-runtime-ktx:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-service:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0 (c)
-|    |    |    |         \--- androidx.lifecycle:lifecycle-process:2.11.0 (c)
-|    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.10.0 -> 2.11.0
-|    |    |    |    \--- androidx.lifecycle:lifecycle-runtime-android:2.11.0
-|    |    |    |         +--- androidx.annotation:annotation:1.9.1 -> 1.10.0 (*)
-|    |    |    |         +--- androidx.arch.core:core-common:2.2.0 (*)
-|    |    |    |         +--- androidx.arch.core:core-runtime:2.2.0 (*)
-|    |    |    |         +--- androidx.collection:collection:1.5.0 (*)
-|    |    |    |         +--- androidx.core:core-viewtree:1.0.0 (*)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-common:2.11.0 (*)
-|    |    |    |         +--- androidx.profileinstaller:profileinstaller:1.4.0 -> 1.4.1
-|    |    |    |         |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)
-|    |    |    |         |    +--- androidx.concurrent:concurrent-futures:1.1.0 (*)
-|    |    |    |         |    +--- androidx.startup:startup-runtime:1.1.1
-|    |    |    |         |    |    +--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
-|    |    |    |         |    |    \--- androidx.tracing:tracing:1.0.0 -> 1.2.0
-|    |    |    |         |    |         +--- androidx.annotation:annotation:1.2.0 -> 1.10.0 (*)
-|    |    |    |         |    |         \--- androidx.tracing:tracing-ktx:1.2.0 (c)
-|    |    |    |         |    \--- com.google.guava:listenablefuture:1.0
-|    |    |    |         +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
-|    |    |    |         +--- org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0 -> 1.11.0 (*)
-|    |    |    |         +--- org.jspecify:jspecify:1.0.0
-|    |    |    |         +--- androidx.lifecycle:lifecycle-common:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-common-java8:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-livedata:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-livedata-core:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-runtime-compose:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-runtime-ktx:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-service:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0 (c)
-|    |    |    |         +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0 (c)
-|    |    |    |         \--- androidx.lifecycle:lifecycle-process:2.11.0 (c)
-|    |    |    +--- androidx.tracing:tracing:1.2.0 (*)
-|    |    |    +--- androidx.versionedparcelable:versionedparcelable:1.1.1
-|    |    |    |    +--- androidx.annotation:annotation:1.1.0 -> 1.10.0 (*)
-|    |    |    |    \--- androidx.collection:collection:1.0.0 -> 1.5.0 (*)
-|    |    |    +--- com.google.guava:listenablefuture:1.0
-|    |    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
-|    |    |    +--- org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0 -> 1.11.0 (*)
-|    |    |    +--- org.jspecify:jspecify:1.0.0
-|    |    |    \--- androidx.core:core-ktx:1.19.1 (c)
-|    |    +--- org.jetbrains.kotlin:kotlin-stdlib:2.1.20 -> 2.4.21 (*)
-|    |    \--- androidx.core:core:1.19.1 (c)
+|    +--- androidx.core:core-ktx:1.17.0 -> 1.19.1 (*)
 |    +--- androidx.activity:activity-compose:1.12.2 -> 1.13.0
 |    |    +--- androidx.activity:activity:1.13.0
 |    |    |    +--- androidx.annotation:annotation:1.8.1 -> 1.10.0 (*)

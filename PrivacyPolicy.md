@@ -73,6 +73,13 @@ outlets you follow may publish content that is not suitable for children.
 If the app starts handling data differently, this policy will be updated before that version is
 released, with a new effective date at the top.
 
+## Backups with Pvot Cloud
+
+You can back up the app's data with a backup app that uses the open Pvot Cloud contract, such
+as Pvot Cloud. The app first asks you to allow that backup app, showing its name and certificate;
+after that, the backup app can copy the app's data into its own encrypted backup and put it back
+when you restore. Where that backup is stored is chosen in the backup app.
+
 ## Contact
 
 Questions about this policy: developer@prauga.com, or open an issue at
