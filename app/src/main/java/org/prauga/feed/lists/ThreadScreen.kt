@@ -36,15 +36,16 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prauga.pvot.designsystem.components.PvotCard
+import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.components.button.PvotButton
 import com.prauga.pvot.designsystem.components.button.PvotButtonStyle
 import com.prauga.pvot.designsystem.components.progress.PvotLinearProgress
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.feed.R
 import org.prauga.feed.core.data.ListsRepository
 import org.prauga.feed.core.feeds.Mail
 import org.prauga.feed.core.model.MailMessage
 import org.prauga.feed.core.model.MailThread
-import org.prauga.feed.ui.SubScreen
 import org.prauga.feed.ui.openLink
 import org.prauga.feed.ui.timeAgo
 
@@ -71,8 +72,12 @@ fun ThreadScreen(threadKey: String, messageId: Long, lists: ListsRepository, onB
         thread?.let { lists.markRead(it) }
     }
 
-    SubScreen(stringResource(R.string.lists_title), onBack, Arrangement.spacedBy(10.dp)) {
-        val t = thread ?: return@SubScreen
+    PvotSubScreen(
+        stringResource(R.string.lists_title),
+        onBack,
+        verticalArrangement = Arrangement.spacedBy(PvotSpacing.M),
+    ) {
+        val t = thread ?: return@PvotSubScreen
         item(key = "head") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(

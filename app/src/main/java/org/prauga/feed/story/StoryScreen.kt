@@ -27,13 +27,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prauga.pvot.designsystem.components.PvotCard
+import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.motion.pvotReveal
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.feed.R
 import org.prauga.feed.core.data.FeedRepository
 import org.prauga.feed.core.model.SourcedArticle
 import org.prauga.feed.feed.Picture
 import org.prauga.feed.ui.SourceIcon
-import org.prauga.feed.ui.SubScreen
 import org.prauga.feed.ui.timeAgo
 
 /** One event: the lead picture and headline, then every outlet's take, newest first. */
@@ -49,8 +50,12 @@ fun StoryScreen(
     LaunchedEffect(story?.id) {
         story?.let { s -> feed.markSeen(s.articles.map { it.article.id }) }
     }
-    SubScreen(stringResource(R.string.story_title), onBack, Arrangement.spacedBy(12.dp)) {
-        val s = story ?: return@SubScreen
+    PvotSubScreen(
+        stringResource(R.string.story_title),
+        onBack,
+        verticalArrangement = Arrangement.spacedBy(PvotSpacing.M),
+    ) {
+        val s = story ?: return@PvotSubScreen
         item(key = "head") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 s.imageUrl?.let {

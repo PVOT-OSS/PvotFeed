@@ -34,11 +34,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prauga.pvot.coreui.PvotEmptyContent
 import com.prauga.pvot.designsystem.components.PvotCard
+import com.prauga.pvot.designsystem.components.PvotSubScreen
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.feed.R
 import org.prauga.feed.core.data.ListsRepository
 import org.prauga.feed.core.model.MailThread
 import org.prauga.feed.ui.Pill
-import org.prauga.feed.ui.SubScreen
 import org.prauga.feed.ui.timeAgo
 
 /** Every followed list's threads, newest activity first; unread ones stand out. */
@@ -53,7 +54,11 @@ fun ListsScreen(
     val sources by remember { lists.observeLists() }.collectAsState(initial = emptyList())
     var only by rememberSaveable { mutableStateOf<Long?>(null) }
     val threads = all.orEmpty().filter { only == null || it.list.id == only }
-    SubScreen(stringResource(R.string.lists_title), onBack, Arrangement.spacedBy(10.dp)) {
+    PvotSubScreen(
+        stringResource(R.string.lists_title),
+        onBack,
+        verticalArrangement = Arrangement.spacedBy(PvotSpacing.M),
+    ) {
         if (sources.size > 1) {
             item(key = "filter") {
                 Row(

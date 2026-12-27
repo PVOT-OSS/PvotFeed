@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.prauga.pvot.designsystem.components.PvotSegmentedControl
+import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.components.button.PvotIconButton
 import com.prauga.pvot.designsystem.components.button.PvotIconButtonDefaults
 import com.prauga.pvot.designsystem.components.list.PvotListGroup
@@ -34,13 +35,13 @@ import com.prauga.pvot.designsystem.components.list.PvotListRow
 import com.prauga.pvot.designsystem.components.list.PvotPreferenceRow
 import com.prauga.pvot.designsystem.components.list.PvotSwitchRow
 import com.prauga.pvot.designsystem.components.textfield.PvotTextField
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import kotlinx.coroutines.launch
 import org.prauga.feed.BuildConfig
 import org.prauga.feed.R
 import org.prauga.feed.core.data.FeedPreferences
 import org.prauga.feed.core.data.SourceRepository
 import org.prauga.feed.refresh.RefreshScheduler
-import org.prauga.feed.ui.SubScreen
 
 private val TEXT_SCALES = listOf(0.9f, 1f, 1.2f)
 private const val CONTACT_MAIL = "mailto:developer@prauga.com"
@@ -62,7 +63,11 @@ fun SettingsScreen(
     val muted by sources.mutedWords.collectAsState(emptyList())
     var word by remember { mutableStateOf("") }
 
-    SubScreen(stringResource(R.string.settings), onBack, Arrangement.spacedBy(20.dp)) {
+    PvotSubScreen(
+        stringResource(R.string.settings),
+        onBack,
+        verticalArrangement = Arrangement.spacedBy(PvotSpacing.L),
+    ) {
         item {
             PvotListGroup(title = stringResource(R.string.settings_reading)) {
                 item {
@@ -207,7 +212,11 @@ fun SettingsScreen(
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     val uri = LocalUriHandler.current
-    SubScreen(stringResource(R.string.about), onBack, Arrangement.spacedBy(20.dp)) {
+    PvotSubScreen(
+        stringResource(R.string.about),
+        onBack,
+        verticalArrangement = Arrangement.spacedBy(PvotSpacing.L),
+    ) {
         item {
             Column(
                 Modifier.padding(horizontal = 4.dp),

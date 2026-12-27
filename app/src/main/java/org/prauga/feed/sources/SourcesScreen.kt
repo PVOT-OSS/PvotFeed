@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.components.button.PvotButton
 import com.prauga.pvot.designsystem.components.button.PvotButtonStyle
 import com.prauga.pvot.designsystem.components.button.PvotIconButton
@@ -37,6 +38,7 @@ import com.prauga.pvot.designsystem.components.button.PvotIconButtonDefaults
 import com.prauga.pvot.designsystem.components.list.PvotListGroup
 import com.prauga.pvot.designsystem.components.list.PvotListRow
 import com.prauga.pvot.designsystem.components.textfield.PvotTextField
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import kotlinx.coroutines.launch
 import org.prauga.feed.R
 import org.prauga.feed.core.data.AddResult
@@ -44,7 +46,6 @@ import org.prauga.feed.core.model.Source
 import org.prauga.feed.core.model.SourceKind
 import org.prauga.feed.setup.label
 import org.prauga.feed.ui.SourceIcon
-import org.prauga.feed.ui.SubScreen
 import org.prauga.feed.ui.timeAgo
 
 @Composable
@@ -107,7 +108,11 @@ fun SourcesScreen(
     val starter =
         all.filter { it.fromPack }.sortedWith(compareBy({ it.region }, { it.topic }, { it.title }))
 
-    SubScreen(stringResource(R.string.sources), onBack, Arrangement.spacedBy(16.dp)) {
+    PvotSubScreen(
+        stringResource(R.string.sources),
+        onBack,
+        verticalArrangement = Arrangement.spacedBy(PvotSpacing.L),
+    ) {
         item(key = "add") {
             PvotTextField(
                 value = link,
