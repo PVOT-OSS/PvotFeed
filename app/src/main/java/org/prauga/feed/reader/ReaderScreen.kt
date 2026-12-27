@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,6 +43,7 @@ import com.prauga.pvot.designsystem.components.button.PvotButton
 import com.prauga.pvot.designsystem.components.button.PvotButtonStyle
 import com.prauga.pvot.designsystem.navigation.PvotTopBar
 import com.prauga.pvot.designsystem.navigation.PvotTopBarAction
+import com.prauga.pvot.designsystem.theme.PvotShapes
 import com.prauga.pvot.designsystem.theme.PvotSpacing
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -98,9 +98,7 @@ private fun ReaderLayout(
                 item(key = "hero") {
                     Picture(
                         hero,
-                        Modifier.fillMaxWidth()
-                            .aspectRatio(16f / 9f)
-                            .clip(RoundedCornerShape(14.dp)),
+                        Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(PvotShapes.Card),
                     )
                 }
             }
@@ -166,7 +164,7 @@ private fun ArticleHeader(article: ReaderArticle, byline: String?, state: Reader
             Box(Modifier.width(8.dp))
             Text(
                 stringResource(
-                    R.string.reader_source_time,
+                    R.string.meta_pair,
                     article.source.title,
                     DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
                         .format(article.publishedAt.atZone(ZoneId.systemDefault())),
@@ -190,7 +188,7 @@ private fun ArticleHeader(article: ReaderArticle, byline: String?, state: Reader
             when {
                 by != null && minutes != null ->
                     stringResource(
-                        R.string.reader_by_minutes,
+                        R.string.meta_pair,
                         by,
                         stringResource(R.string.reader_minutes, minutes),
                     )
@@ -249,7 +247,7 @@ private fun BlockView(block: Block, scale: Float) {
                     model = block.url,
                     contentDescription = block.caption,
                     contentScale = ContentScale.FillWidth,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)),
+                    modifier = Modifier.fillMaxWidth().clip(PvotShapes.Card),
                 )
                 block.caption?.let {
                     Text(

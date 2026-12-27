@@ -40,6 +40,7 @@ import com.prauga.pvot.designsystem.components.button.PvotButton
 import com.prauga.pvot.designsystem.components.button.PvotButtonStyle
 import com.prauga.pvot.designsystem.components.button.PvotIconButton
 import com.prauga.pvot.designsystem.components.button.PvotIconButtonDefaults
+import com.prauga.pvot.designsystem.theme.PvotShapes
 import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.feed.R
 import org.prauga.feed.common.Picture
@@ -109,8 +110,7 @@ fun StoryCard(
                 story.imageUrl?.let { url ->
                     Picture(
                         url,
-                        Modifier.size(width = 104.dp, height = 78.dp)
-                            .clip(RoundedCornerShape(10.dp)),
+                        Modifier.size(width = 104.dp, height = 78.dp).clip(PvotShapes.Small),
                     )
                 }
             }
