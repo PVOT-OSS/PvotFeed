@@ -10,13 +10,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,88 +35,108 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.prauga.pvot.coreui.PvotEmptyContent
+import com.prauga.pvot.coreui.PvotLoadingContent
 import com.prauga.pvot.designsystem.components.PvotCard
 import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.components.button.PvotButton
 import com.prauga.pvot.designsystem.components.button.PvotButtonStyle
-import com.prauga.pvot.designsystem.components.progress.PvotLinearProgress
 import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.feed.R
 import org.prauga.feed.common.openLink
 import org.prauga.feed.common.timeAgo
-import org.prauga.feed.core.data.ListsRepository
 import org.prauga.feed.core.feeds.Mail
 import org.prauga.feed.core.model.MailMessage
 import org.prauga.feed.core.model.MailThread
 
 /** One thread, every message in reply order, quotes folded and patches coloured. */
 @Composable
-fun ThreadScreen(threadKey: String, messageId: Long, lists: ListsRepository, onBack: () -> Unit) {
-    val threads by remember { lists.observeThreads() }.collectAsState(initial = emptyList())
-    val thread: MailThread? =
-        threads.firstOrNull { it.key == threadKey }
-            ?: threads.firstOrNull { t -> t.messages.any { it.id == messageId } }
-    var loading by remember { mutableStateOf(true) }
-    var bodies by remember { mutableStateOf(emptyMap<Long, String>()) }
+fun ThreadScreen(viewModel: ThreadViewModel, onBack: () -> Unit) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    ThreadLayout(state, onBack)
+}
+
+@Composable
+private fun ThreadLayout(state: ThreadUiState, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-
-    LaunchedEffect(thread != null) {
-        val t = thread ?: return@LaunchedEffect
-        lists.loadWhole(t)
-        loading = false
-    }
-    val ids = thread?.messages?.map { it.id }.orEmpty()
-    LaunchedEffect(ids) {
-        if (ids.isEmpty()) return@LaunchedEffect
-        bodies = lists.bodies(ids)
-        thread?.let { lists.markRead(it) }
-    }
-
     PvotSubScreen(
         stringResource(R.string.lists_title),
         onBack,
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(PvotSpacing.M),
     ) {
-        val t = thread ?: return@PvotSubScreen
-        item(key = "head") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Tags(t.tags, t.parts)
-                    Text(
-                        t.list.title,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        val thread = state.thread
+        when {
+            !state.loaded -> Unit
+            thread == null ->
+                item(key = "missing") {
+                    PvotEmptyContent(
+                        message = stringResource(R.string.lists_thread_missing),
+                        actionLabel = stringResource(R.string.lists_back),
+                        onAction = onBack,
+                        modifier = Modifier.fillMaxWidth().padding(top = MISSING_TOP),
                     )
                 }
-                Text(
-                    t.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                if (loading) {
+            else -> {
+                item(key = "head") { ThreadHead(thread, state) }
+                items(thread.messages, key = { it.id }) { message ->
+                    MessageCard(message, state.bodies[message.id])
+                }
+                thread.messages.firstOrNull()?.let { first ->
+                    item(key = "archive") {
+                        PvotButton(
+                            stringResource(R.string.lists_open_archive),
+                            onClick = { openLink(context, first.url) },
+                            style = PvotButtonStyle.Tonal,
+                            icon = painterResource(R.drawable.ic_external),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThreadHead(thread: MailThread, state: ThreadUiState) {
+    Column(verticalArrangement = Arrangement.spacedBy(PvotSpacing.S)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(PvotSpacing.S),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Tags(thread.tags, thread.parts)
+            Text(
+                thread.list.title,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            thread.title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        when {
+            state.fetchingWhole ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(PvotSpacing.S),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PvotLoadingContent(Modifier.size(SPINNER))
                     Text(
                         stringResource(R.string.lists_loading_thread),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    PvotLinearProgress(progress = { 0.5f }, modifier = Modifier.fillMaxWidth())
                 }
-            }
-        }
-        t.messages.forEach { message ->
-            item(key = message.id) { MessageCard(message, bodies[message.id]) }
-        }
-        item(key = "archive") {
-            PvotButton(
-                stringResource(R.string.lists_open_archive),
-                onClick = { openLink(context, t.messages.first().url) },
-                style = PvotButtonStyle.Tonal,
-                icon = painterResource(R.drawable.ic_external),
-            )
+            state.wholeFailed ->
+                Text(
+                    stringResource(R.string.lists_whole_failed),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
         }
     }
 }
@@ -336,3 +356,6 @@ private fun split(lines: List<String>): List<Run> {
 }
 
 private const val LONG = 40
+
+private val MISSING_TOP = 64.dp
+private val SPINNER = 16.dp

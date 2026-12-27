@@ -24,7 +24,9 @@ import kotlinx.serialization.Serializable
 import org.prauga.feed.feed.FeedScreen
 import org.prauga.feed.feed.FeedViewModel
 import org.prauga.feed.lists.ListsScreen
+import org.prauga.feed.lists.ListsViewModel
 import org.prauga.feed.lists.ThreadScreen
+import org.prauga.feed.lists.ThreadViewModel
 import org.prauga.feed.reader.ReaderScreen
 import org.prauga.feed.reader.ReaderViewModel
 import org.prauga.feed.settings.AboutScreen
@@ -216,13 +218,21 @@ private fun EntryProviderScope<NavKey>.manageEntries(
     entry<AboutKey> { AboutScreen(onBack = back) }
     entry<ListsKey> {
         ListsScreen(
-            lists = container.lists,
-            onOpenThread = { backStack.add(ThreadKey(it.key, it.messages.first().id)) },
+            viewModel = viewModel { ListsViewModel(container.lists) },
+            onOpenThread = { thread ->
+                thread.messages.firstOrNull()?.let { backStack.add(ThreadKey(thread.key, it.id)) }
+            },
             onAddList = { backStack.add(SourcesKey()) },
             onBack = back,
         )
     }
     entry<ThreadKey> { key ->
-        ThreadScreen(key.key, key.messageId, container.lists, onBack = back)
+        ThreadScreen(
+            viewModel =
+                viewModel(key = "thread-${key.key}") {
+                    ThreadViewModel(key.key, key.messageId, container.lists)
+                },
+            onBack = back,
+        )
     }
 }

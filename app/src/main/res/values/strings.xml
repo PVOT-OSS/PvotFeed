@@ -104,6 +104,11 @@
     <string name="lists_empty">No mailing lists yet. Paste a list\'s archive link in Sources — for example https://lore.kernel.org/linux-arm-msm/</string>
     <string name="lists_add">Add a list</string>
     <string name="lists_open_archive">Open in the archive</string>
+    <string name="lists_no_threads">No threads yet. New messages show up after the next refresh.</string>
+    <string name="lists_people_more">%1$s +%2$d</string>
+    <string name="lists_thread_missing">This thread is no longer stored.</string>
+    <string name="lists_back">Back to the lists</string>
+    <string name="lists_whole_failed">Couldn\'t reach the archive, so older replies may be missing.</string>
     <string name="lists_loading_thread">Getting the whole thread…</string>
     <string name="lists_show_quote">Show quoted text</string>
     <string name="lists_show_more">Show the rest</string>
