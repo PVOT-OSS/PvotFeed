@@ -90,6 +90,9 @@
     <string name="sources_failing">Not loading: %1$s</string>
     <string name="sources_updated">Updated %1$s</string>
     <string name="sources_waiting">Not loaded yet</string>
+    <string name="source_error_offline">couldn\'t connect</string>
+    <string name="source_error_not_feed">the address no longer has a feed</string>
+    <string name="source_error_http">the site answered with error %1$d</string>
     <string name="kind_youtube">YouTube</string>
     <string name="kind_reddit">Reddit</string>
     <string name="kind_mastodon">Mastodon</string>

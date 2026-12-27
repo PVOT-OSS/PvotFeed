@@ -8,6 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.prauga.feed.core.data.db.SourceEntity
 import org.prauga.feed.core.model.Region
+import org.prauga.feed.core.model.SourceError
 import org.prauga.feed.core.model.SourceKind
 import org.prauga.feed.core.model.Topic
 
@@ -36,5 +37,13 @@ class MappersTest {
         assertEquals(SourceKind.WEB, source.kind)
         assertNull(source.region)
         assertNull(source.topic)
+    }
+
+    @Test
+    fun storedFetchErrorsReadBackAsKinds() {
+        assertNull(sourceError(null))
+        assertEquals(SourceError.Http(404), sourceError("HTTP 404"))
+        assertEquals(SourceError.NotAFeed, sourceError(NOT_A_FEED))
+        assertEquals(SourceError.Offline, sourceError("Unable to resolve host \"a.org\""))
     }
 }

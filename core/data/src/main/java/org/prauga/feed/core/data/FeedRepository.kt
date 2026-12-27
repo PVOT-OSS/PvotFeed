@@ -188,7 +188,7 @@ class FeedRepository(
                                 source.copy(
                                     lastFetchedAt = now,
                                     failures = source.failures + 1,
-                                    lastError = "Not a feed",
+                                    lastError = NOT_A_FEED,
                                 )
                             )
                         return false

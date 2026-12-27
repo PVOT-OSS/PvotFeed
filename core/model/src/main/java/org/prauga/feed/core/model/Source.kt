@@ -45,5 +45,5 @@ data class Source(
     val muted: Boolean = false,
     val addedAt: Instant = Instant.EPOCH,
     val lastSuccessAt: Instant? = null,
-    val lastError: String? = null,
+    val lastError: SourceError? = null,
 )

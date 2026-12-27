@@ -42,6 +42,7 @@ import org.prauga.feed.common.SourceIcon
 import org.prauga.feed.common.timeAgo
 import org.prauga.feed.core.data.AddResult
 import org.prauga.feed.core.model.Source
+import org.prauga.feed.core.model.SourceError
 import org.prauga.feed.core.model.SourceKind
 import org.prauga.feed.setup.label
 
@@ -204,33 +205,46 @@ private fun SourceRow(source: Source, onEvent: (SourcesEvent) -> Unit, removable
 /** Region, topic and kind, then how the last fetch went. */
 @Composable
 private fun sourceDetail(source: Source): String {
-    val kind =
-        when (source.kind) {
-            SourceKind.YOUTUBE -> stringResource(R.string.kind_youtube)
-            SourceKind.REDDIT -> stringResource(R.string.kind_reddit)
-            SourceKind.MASTODON -> stringResource(R.string.kind_mastodon)
-            SourceKind.BLUESKY -> stringResource(R.string.kind_bluesky)
-            SourceKind.LIST -> stringResource(R.string.kind_list)
-            SourceKind.WEB -> null
-        }
-    val error = source.lastError
-    val success = source.lastSuccessAt
-    val status =
-        when {
-            source.muted -> stringResource(R.string.sources_hidden)
-            error != null -> stringResource(R.string.sources_failing, error)
-            success != null -> stringResource(R.string.sources_updated, timeAgo(success))
-            else -> stringResource(R.string.sources_waiting)
-        }
     val parts =
         listOfNotNull(
             source.region?.let { stringResource(it.label) },
             source.topic?.let { stringResource(it.label) },
-            kind,
-            status,
+            kindLabel(source.kind),
+            sourceStatus(source),
         )
     return parts.joinToString(stringResource(R.string.meta_separator))
 }
+
+@Composable
+private fun kindLabel(kind: SourceKind): String? =
+    when (kind) {
+        SourceKind.YOUTUBE -> stringResource(R.string.kind_youtube)
+        SourceKind.REDDIT -> stringResource(R.string.kind_reddit)
+        SourceKind.MASTODON -> stringResource(R.string.kind_mastodon)
+        SourceKind.BLUESKY -> stringResource(R.string.kind_bluesky)
+        SourceKind.LIST -> stringResource(R.string.kind_list)
+        SourceKind.WEB -> null
+    }
+
+@Composable
+private fun sourceStatus(source: Source): String {
+    val error = source.lastError
+    val success = source.lastSuccessAt
+    return when {
+        source.muted -> stringResource(R.string.sources_hidden)
+        error != null -> stringResource(R.string.sources_failing, errorText(error))
+        success != null -> stringResource(R.string.sources_updated, timeAgo(success))
+        else -> stringResource(R.string.sources_waiting)
+    }
+}
+
+@Composable
+private fun errorText(error: SourceError): String =
+    when (error) {
+        SourceError.Offline -> stringResource(R.string.source_error_offline)
+        SourceError.NotAFeed -> stringResource(R.string.source_error_not_feed)
+        is SourceError.Http -> stringResource(R.string.source_error_http, error.status)
+    }
 
 private const val OPML_TYPE = "text/x-opml"
 private const val EXPORT_NAME = "pvot-feed.opml"
