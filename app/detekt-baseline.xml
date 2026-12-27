@@ -2,15 +2,12 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:FeedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FeedScreen</ID>
     <ID>CyclomaticComplexMethod:SourcesScreen.kt:@Composable fun SourcesScreen</ID>
     <ID>CyclomaticComplexMethod:ThreadScreen.kt:private fun layout: List&lt;Part&gt;</ID>
     <ID>LambdaParameterEventTrailing:StoryScreen.kt:onClick: () -&gt; Unit</ID>
-    <ID>LongMethod:FeedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FeedScreen</ID>
     <ID>LongMethod:SettingsScreen.kt:@Composable fun AboutScreen</ID>
     <ID>LongMethod:SettingsScreen.kt:@Composable fun SettingsScreen</ID>
     <ID>LongMethod:SourcesScreen.kt:@Composable fun SourcesScreen</ID>
-    <ID>LongMethod:StoryCards.kt:@Composable private fun Outlets</ID>
     <ID>LongMethod:ThreadScreen.kt:@Composable fun ThreadScreen</ID>
     <ID>MagicNumber:FeedApplication.kt:FeedApplication$1024</ID>
     <ID>MagicNumber:FeedApplication.kt:FeedApplication$150L</ID>
@@ -31,27 +28,18 @@
     <ID>MagicNumber:SetupScreen.kt:3</ID>
     <ID>MagicNumber:SetupScreen.kt:5</ID>
     <ID>MagicNumber:StoryCards.kt:0.72f</ID>
-    <ID>MagicNumber:StoryCards.kt:12</ID>
     <ID>MagicNumber:StoryCards.kt:16f</ID>
-    <ID>MagicNumber:StoryCards.kt:18</ID>
-    <ID>MagicNumber:StoryCards.kt:3</ID>
     <ID>MagicNumber:StoryCards.kt:9f</ID>
     <ID>MagicNumber:StoryScreen.kt:16f</ID>
     <ID>MagicNumber:StoryScreen.kt:9f</ID>
     <ID>MagicNumber:ThreadScreen.kt:3</ID>
-    <ID>MagicNumber:Ui.kt:24</ID>
-    <ID>MagicNumber:Ui.kt:48</ID>
-    <ID>MagicNumber:Ui.kt:60</ID>
-    <ID>ModifierMissing:FeedScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun FeedScreen</ID>
     <ID>ModifierMissing:ListsScreen.kt:@Composable fun ListsScreen</ID>
     <ID>ModifierMissing:ListsScreen.kt:@Composable fun Tags</ID>
     <ID>ModifierMissing:SettingsScreen.kt:@Composable fun AboutScreen</ID>
     <ID>ModifierMissing:SettingsScreen.kt:@Composable fun SettingsScreen</ID>
     <ID>ModifierMissing:SourcesScreen.kt:@Composable fun SourcesScreen</ID>
     <ID>ModifierMissing:StoryCards.kt:@Composable fun CaughtUpCard</ID>
-    <ID>ModifierMissing:StoryScreen.kt:@Composable fun StoryScreen</ID>
     <ID>ModifierMissing:ThreadScreen.kt:@Composable fun ThreadScreen</ID>
-    <ID>ModifierWithoutDefault:StoryCards.kt:modifier: Modifier</ID>
     <ID>ModifierWithoutDefault:StoryScreen.kt:modifier: Modifier</ID>
     <ID>ParameterNaming:FeedNavigation.kt:onSharedLinkHandled: () -&gt; Unit</ID>
     <ID>UnstableCollections:ListsScreen.kt:List&lt;String&gt;</ID>

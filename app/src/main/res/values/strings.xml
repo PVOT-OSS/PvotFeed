@@ -33,6 +33,7 @@
     <string name="feed_failed_detail">Check your connection, then try again.</string>
     <string name="feed_quiet">Nothing new from your sources yet. Pull down to check again.</string>
     <string name="meta_then">" · %1$s"</string>
+    <string name="meta_pair">%1$s · %2$s</string>
     <string name="story_updated">Updated</string>
     <string name="story_menu">More options for this story</string>
     <string name="story_hide_source">Hide stories from %1$s</string>
@@ -52,6 +53,8 @@
     <string name="days_ago">%1$d d ago</string>
 
     <string name="story_title">The story</string>
+    <string name="story_missing">This story is no longer in your feed.</string>
+    <string name="story_back_to_feed">Back to the feed</string>
 
     <string name="reader_failed">Couldn\'t load the full article (%1$s). Here is the summary.</string>
     <string name="reader_text_size">Text size</string>

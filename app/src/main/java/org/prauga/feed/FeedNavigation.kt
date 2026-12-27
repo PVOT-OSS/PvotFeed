@@ -34,6 +34,7 @@ import org.prauga.feed.setup.SetupViewModel
 import org.prauga.feed.sources.SourcesScreen
 import org.prauga.feed.sources.SourcesViewModel
 import org.prauga.feed.story.StoryScreen
+import org.prauga.feed.story.StoryViewModel
 
 @Serializable data object SetupKey : NavKey
 
@@ -168,8 +169,8 @@ private fun EntryProviderScope<NavKey>.newsEntries(
     }
     entry<StoryKey> { key ->
         StoryScreen(
-            storyId = key.id,
-            feed = container.feed,
+            viewModel =
+                viewModel(key = "story-${key.id}") { StoryViewModel(key.id, container.feed) },
             onOpenArticle = { backStack.add(ReaderKey(it)) },
             onBack = back,
         )
