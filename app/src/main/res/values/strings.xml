@@ -30,6 +30,7 @@
     <string name="feed_no_sources">You have no sources. Add a few to start your feed.</string>
     <string name="feed_add_sources">Add sources</string>
     <string name="feed_retry">Try again</string>
+    <string name="meta_then">" · %1$s"</string>
     <string name="story_updated">Updated</string>
     <string name="story_menu">More options for this story</string>
     <string name="story_hide_source">Hide stories from %1$s</string>

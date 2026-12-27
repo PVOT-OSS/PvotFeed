@@ -40,6 +40,7 @@ import com.prauga.pvot.designsystem.components.button.PvotButton
 import com.prauga.pvot.designsystem.components.button.PvotButtonStyle
 import com.prauga.pvot.designsystem.components.button.PvotIconButton
 import com.prauga.pvot.designsystem.components.button.PvotIconButtonDefaults
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.feed.R
 import org.prauga.feed.common.Picture
 import org.prauga.feed.common.SourceIcon
@@ -122,67 +123,84 @@ fun StoryCard(
 private fun Outlets(story: Story, onMenu: () -> Unit) {
     val outlets = story.outlets
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width((18 + 12 * (outlets.size.coerceAtMost(3) - 1)).dp).height(18.dp)) {
-            outlets.take(3).forEachIndexed { i, source ->
-                Box(
-                    Modifier.offset(x = (12 * i).dp)
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(1.dp)
-                ) {
-                    SourceIcon(source, size = 16.dp)
-                }
-            }
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            story.lead.source.title,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        if (outlets.size > 1) {
+        OutletLogos(story)
+        Spacer(Modifier.width(PvotSpacing.S))
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                pluralStringResource(R.plurals.more_outlets, outlets.size - 1, outlets.size - 1),
+                story.lead.source.title,
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (outlets.size > 1) {
+                Text(
+                    pluralStringResource(
+                        R.plurals.more_outlets,
+                        outlets.size - 1,
+                        outlets.size - 1,
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                )
+            }
+            Text(
+                stringResource(R.string.meta_then, timeAgo(story.lastUpdated)),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
+            if (story.updated) {
+                Spacer(Modifier.width(PvotSpacing.S))
+                UpdatedChip()
+            }
         }
-        Text(
-            " · " + timeAgo(story.lastUpdated),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-        )
-        if (story.updated) {
-            Spacer(Modifier.width(8.dp))
-            Text(
-                stringResource(R.string.story_updated),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier =
-                    Modifier.clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                        .padding(horizontal = 8.dp, vertical = 2.dp),
-            )
-        }
-        Spacer(Modifier.weight(1f))
         PvotIconButton(
             painterResource(R.drawable.ic_more),
             stringResource(R.string.story_menu),
             onMenu,
             modifier = Modifier.minimumInteractiveComponentSize(),
-            size = 32.dp,
+            size = MENU_SIZE,
             colors = PvotIconButtonDefaults.plainColors(),
         )
     }
 }
 
-/** A news picture that disappears instead of leaving an empty box when it can't be loaded. */
+/** Up to three outlet logos, overlapping like a stack of cards. */
+@Composable
+private fun OutletLogos(story: Story) {
+    val shown = story.outlets.take(MAX_LOGOS)
+    Box(Modifier.width(LOGO_BOX + LOGO_STEP * (shown.size - 1)).height(LOGO_BOX)) {
+        shown.forEachIndexed { i, source ->
+            Box(
+                Modifier.offset(x = LOGO_STEP * i)
+                    .clip(RoundedCornerShape(LOGO_CORNER))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(1.dp)
+            ) {
+                SourceIcon(source, size = LOGO)
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdatedChip() {
+    Text(
+        stringResource(R.string.story_updated),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        maxLines = 1,
+        modifier =
+            Modifier.clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .padding(horizontal = PvotSpacing.S, vertical = 2.dp),
+    )
+}
+
 /** How other outlets headlined the same story: two of them, one line each. */
 @Composable
 private fun AlsoReported(story: Story) {
@@ -255,3 +273,10 @@ fun CaughtUpCard(
         }
     }
 }
+
+private const val MAX_LOGOS = 3
+private val LOGO = 16.dp
+private val LOGO_BOX = 18.dp
+private val LOGO_STEP = 12.dp
+private val LOGO_CORNER = 5.dp
+private val MENU_SIZE = 32.dp
