@@ -24,30 +24,27 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.prauga.pvot.designsystem.components.PvotCard
 import com.prauga.pvot.designsystem.components.button.PvotButton
 import com.prauga.pvot.designsystem.components.button.PvotButtonStyle
 import com.prauga.pvot.designsystem.components.button.PvotIconButton
 import com.prauga.pvot.designsystem.components.button.PvotIconButtonDefaults
 import org.prauga.feed.R
+import org.prauga.feed.common.Picture
+import org.prauga.feed.common.SourceIcon
+import org.prauga.feed.common.timeAgo
 import org.prauga.feed.core.model.Story
-import org.prauga.feed.ui.SourceIcon
-import org.prauga.feed.ui.timeAgo
 
 /** The first story: a big picture and a big headline. */
 @Composable
@@ -186,19 +183,6 @@ private fun Outlets(story: Story, onMenu: () -> Unit) {
 }
 
 /** A news picture that disappears instead of leaving an empty box when it can't be loaded. */
-@Composable
-fun Picture(url: String, modifier: Modifier) {
-    var failed by remember(url) { mutableStateOf(false) }
-    if (failed) return
-    AsyncImage(
-        model = url,
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        onError = { failed = true },
-        modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
-    )
-}
-
 /** How other outlets headlined the same story: two of them, one line each. */
 @Composable
 private fun AlsoReported(story: Story) {

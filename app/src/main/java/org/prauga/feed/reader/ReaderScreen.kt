@@ -47,13 +47,13 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.prauga.feed.R
+import org.prauga.feed.common.Picture
+import org.prauga.feed.common.SourceIcon
+import org.prauga.feed.common.openLink
+import org.prauga.feed.common.shareLink
 import org.prauga.feed.core.data.ReaderArticle
 import org.prauga.feed.core.data.ReaderContent
 import org.prauga.feed.core.reader.Block
-import org.prauga.feed.feed.Picture
-import org.prauga.feed.ui.SourceIcon
-import org.prauga.feed.ui.openLink
-import org.prauga.feed.ui.shareLink
 
 @Composable
 fun ReaderScreen(viewModel: ReaderViewModel, onBack: () -> Unit) {

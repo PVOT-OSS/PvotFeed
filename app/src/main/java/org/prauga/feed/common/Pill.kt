@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Saalim Quadri <danascape@gmail.com>
 // SPDX-License-Identifier: Apache-2.0
 
-package org.prauga.feed.ui
+package org.prauga.feed.common
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.border
@@ -30,7 +30,12 @@ import org.prauga.feed.R
 
 /** A rounded on/off choice, filled when chosen. */
 @Composable
-fun Pill(label: String, selected: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+internal fun Pill(
+    label: String,
+    selected: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.colorScheme
     val container by
         animateColorAsState(

@@ -41,9 +41,9 @@ import com.prauga.pvot.designsystem.components.button.PvotIconButton
 import com.prauga.pvot.designsystem.components.button.PvotIconButtonDefaults
 import com.prauga.pvot.designsystem.motion.pvotReveal
 import org.prauga.feed.R
+import org.prauga.feed.common.Pill
 import org.prauga.feed.core.model.Region
 import org.prauga.feed.core.model.Topic
-import org.prauga.feed.ui.Pill
 
 @Composable
 fun SetupScreen(viewModel: SetupViewModel, onDone: () -> Unit, onBack: (() -> Unit)?) {

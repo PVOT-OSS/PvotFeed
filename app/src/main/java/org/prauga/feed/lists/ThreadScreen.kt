@@ -42,12 +42,12 @@ import com.prauga.pvot.designsystem.components.button.PvotButtonStyle
 import com.prauga.pvot.designsystem.components.progress.PvotLinearProgress
 import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.feed.R
+import org.prauga.feed.common.openLink
+import org.prauga.feed.common.timeAgo
 import org.prauga.feed.core.data.ListsRepository
 import org.prauga.feed.core.feeds.Mail
 import org.prauga.feed.core.model.MailMessage
 import org.prauga.feed.core.model.MailThread
-import org.prauga.feed.ui.openLink
-import org.prauga.feed.ui.timeAgo
 
 /** One thread, every message in reply order, quotes folded and patches coloured. */
 @Composable

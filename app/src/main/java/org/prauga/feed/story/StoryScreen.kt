@@ -31,11 +31,11 @@ import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.motion.pvotReveal
 import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.feed.R
+import org.prauga.feed.common.Picture
+import org.prauga.feed.common.SourceIcon
+import org.prauga.feed.common.timeAgo
 import org.prauga.feed.core.data.FeedRepository
 import org.prauga.feed.core.model.SourcedArticle
-import org.prauga.feed.feed.Picture
-import org.prauga.feed.ui.SourceIcon
-import org.prauga.feed.ui.timeAgo
 
 /** One event: the lead picture and headline, then every outlet's take, newest first. */
 @Composable

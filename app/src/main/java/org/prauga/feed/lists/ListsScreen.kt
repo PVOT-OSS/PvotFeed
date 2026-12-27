@@ -37,10 +37,10 @@ import com.prauga.pvot.designsystem.components.PvotCard
 import com.prauga.pvot.designsystem.components.PvotSubScreen
 import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.feed.R
+import org.prauga.feed.common.Pill
+import org.prauga.feed.common.timeAgo
 import org.prauga.feed.core.data.ListsRepository
 import org.prauga.feed.core.model.MailThread
-import org.prauga.feed.ui.Pill
-import org.prauga.feed.ui.timeAgo
 
 /** Every followed list's threads, newest activity first; unread ones stand out. */
 @Composable

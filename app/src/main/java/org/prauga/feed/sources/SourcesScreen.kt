@@ -41,12 +41,12 @@ import com.prauga.pvot.designsystem.components.textfield.PvotTextField
 import com.prauga.pvot.designsystem.theme.PvotSpacing
 import kotlinx.coroutines.launch
 import org.prauga.feed.R
+import org.prauga.feed.common.SourceIcon
+import org.prauga.feed.common.timeAgo
 import org.prauga.feed.core.data.AddResult
 import org.prauga.feed.core.model.Source
 import org.prauga.feed.core.model.SourceKind
 import org.prauga.feed.setup.label
-import org.prauga.feed.ui.SourceIcon
-import org.prauga.feed.ui.timeAgo
 
 @Composable
 fun SourcesScreen(

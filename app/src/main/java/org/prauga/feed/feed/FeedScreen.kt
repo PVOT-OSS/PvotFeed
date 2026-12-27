@@ -78,11 +78,11 @@ import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.prauga.feed.R
+import org.prauga.feed.common.SourceIcon
+import org.prauga.feed.common.openLink
+import org.prauga.feed.common.shareLink
+import org.prauga.feed.common.timeAgo
 import org.prauga.feed.core.model.Story
-import org.prauga.feed.ui.SourceIcon
-import org.prauga.feed.ui.openLink
-import org.prauga.feed.ui.shareLink
-import org.prauga.feed.ui.timeAgo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
