@@ -5,7 +5,6 @@
     <ID>CyclomaticComplexMethod:ThreadBuilder.kt:ThreadBuilder$private fun threads: List&lt;MailThread&gt;</ID>
     <ID>LongMethod:FeedRepository.kt:FeedRepository$internal suspend fun fetchSource: Boolean</ID>
     <ID>MagicNumber:FeedRepository.kt:FeedRepository$4</ID>
-    <ID>MagicNumber:SourceRepository.kt:SourceRepository$120</ID>
     <ID>SwallowedException:FeedRepository.kt:FeedRepository$e: FeedFormatException</ID>
     <ID>TooManyFunctions:Daos.kt:ArticleDao</ID>
     <ID>TooManyFunctions:FeedRepository.kt:FeedRepository</ID>

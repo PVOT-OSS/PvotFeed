@@ -5,17 +5,28 @@ package org.prauga.feed.core.feeds
 
 import java.io.ByteArrayInputStream
 import org.xmlpull.v1.XmlPullParser
+import org.xmlpull.v1.XmlPullParserException
 
 /** Reads and writes OPML subscription lists, the format every feed reader exchanges. */
 class Opml(private val newParser: () -> XmlPullParser) {
 
     data class Outline(val title: String, val feedUrl: String, val siteUrl: String?)
 
-    fun read(body: ByteArray): List<Outline> {
+    /** The feeds listed in [body]; throws [FeedFormatException] when it isn't OPML. */
+    fun read(body: ByteArray): List<Outline> =
+        try {
+            outlines(body)
+        } catch (e: XmlPullParserException) {
+            throw FeedFormatException("Broken OPML: ${e.message}", e)
+        }
+
+    private fun outlines(body: ByteArray): List<Outline> {
         val p = newParser()
         p.setInput(ByteArrayInputStream(body), null)
         val result = mutableListOf<Outline>()
+        var opml = false
         while (p.next() != XmlPullParser.END_DOCUMENT) {
+            if (p.eventType == XmlPullParser.START_TAG && p.name == "opml") opml = true
             if (p.eventType != XmlPullParser.START_TAG || p.name != "outline") continue
             val url =
                 p.getAttributeValue(null, "xmlUrl")?.trim()?.takeIf { it.isNotEmpty() } ?: continue
@@ -23,6 +34,7 @@ class Opml(private val newParser: () -> XmlPullParser) {
                 p.getAttributeValue(null, "title") ?: p.getAttributeValue(null, "text") ?: url
             result += Outline(title.trim(), url, p.getAttributeValue(null, "htmlUrl"))
         }
+        if (!opml) throw FeedFormatException("Not OPML")
         return result.distinctBy { it.feedUrl }
     }
 

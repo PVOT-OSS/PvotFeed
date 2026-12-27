@@ -42,6 +42,7 @@ class SourceRepository(
     private val fetcher: Fetcher,
     private val parser: FeedParser,
     private val opml: Opml,
+    private val files: DocumentFiles,
     private val packs: StarterPacks,
     private val feeds: FeedRepository,
     private val preferences: FeedPreferences,
@@ -197,34 +198,47 @@ class SourceRepository(
             null
         }
 
-    suspend fun exportOpml(): String =
-        withContext(io) {
-            opml.write(
-                "Pvot Feed",
-                db.sources().all().map { Opml.Outline(it.title, it.feedUrl, it.siteUrl) },
-            )
-        }
+    /** Writes every source to the OPML file at [uri]; false when it can't be written. */
+    suspend fun exportOpml(uri: String): Boolean {
+        val text =
+            withContext(io) {
+                opml.write(
+                    "Pvot Feed",
+                    db.sources().all().map { Opml.Outline(it.title, it.feedUrl, it.siteUrl) },
+                )
+            }
+        return files.write(uri, text.toByteArray())
+    }
 
-    /** Adds every feed in an OPML file; returns how many were new. */
-    suspend fun importOpml(bytes: ByteArray): Int =
-        withContext(io) {
-            val outlines = runCatching { opml.read(bytes) }.getOrDefault(emptyList())
+    /** Adds every feed in the OPML file at [uri]. */
+    suspend fun importOpml(uri: String): OpmlImport {
+        val bytes = files.read(uri) ?: return OpmlImport.Unreadable
+        return withContext(io) {
+            val outlines =
+                try {
+                    opml.read(bytes)
+                } catch (_: FeedFormatException) {
+                    return@withContext OpmlImport.Unreadable
+                }
             val now = clock().toEpochMilli()
-            outlines.count { outline ->
+            val added = outlines.count { outline ->
                 db.sources()
                     .insert(
                         SourceEntity(
                             feedUrl = outline.feedUrl,
-                            title = outline.title.take(120),
+                            title = outline.title.take(TITLE_LIMIT),
                             kind = FeedLinks.kindOf(outline.feedUrl).name,
                             siteUrl = outline.siteUrl,
                             addedAt = now,
                         )
                     ) > 0
             }
+            OpmlImport.Imported(added)
         }
+    }
 
     private companion object {
         const val MAX_TRIES = 6
+        const val TITLE_LIMIT = 120
     }
 }

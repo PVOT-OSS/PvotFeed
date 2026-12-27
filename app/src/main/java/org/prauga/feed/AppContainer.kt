@@ -8,6 +8,7 @@ import android.util.Xml
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import org.prauga.feed.core.data.DocumentFiles
 import org.prauga.feed.core.data.FeedPreferences
 import org.prauga.feed.core.data.FeedRepository
 import org.prauga.feed.core.data.ListsRepository
@@ -38,6 +39,7 @@ class AppContainer(context: Context) {
             fetcher,
             parser,
             Opml { Xml.newPullParser() },
+            DocumentFiles(context.contentResolver),
             packs,
             feed,
             preferences,

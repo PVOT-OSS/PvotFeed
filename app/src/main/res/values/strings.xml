@@ -34,6 +34,7 @@
     <string name="feed_quiet">Nothing new from your sources yet. Pull down to check again.</string>
     <string name="meta_then">" · %1$s"</string>
     <string name="meta_pair">%1$s · %2$s</string>
+    <string name="meta_separator">" · "</string>
     <string name="story_updated">Updated</string>
     <string name="story_menu">More options for this story</string>
     <string name="story_hide_source">Hide stories from %1$s</string>
@@ -67,7 +68,8 @@
     <string name="reader_by_minutes">%1$s · %2$s</string>
     <string name="reader_source_time">%1$s · %2$s</string>
 
-    <string name="sources_add_hint">Paste a link: site, YouTube, Reddit, Mastodon, Bluesky</string>
+    <string name="sources_add_hint">Paste a link to a site or feed</string>
+    <string name="sources_add_help">Sites, YouTube, Reddit, Mastodon and Bluesky all work</string>
     <string name="sources_add">Add</string>
     <string name="sources_adding">Looking for the feed…</string>
     <string name="sources_added">Added %1$s</string>
@@ -81,6 +83,8 @@
     <string name="sources_import">Import OPML</string>
     <string name="sources_export">Export OPML</string>
     <string name="sources_exported">Sources exported</string>
+    <string name="sources_export_failed">Couldn\'t save the file</string>
+    <string name="sources_import_failed">Couldn\'t read that file. Pick an OPML file.</string>
     <string name="sources_remove">Remove %1$s</string>
     <string name="sources_hidden">Hidden</string>
     <string name="sources_failing">Not loading: %1$s</string>
