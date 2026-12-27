@@ -16,6 +16,10 @@
         <item quantity="one">Getting today\'s news from %1$d of %2$d source…</item>
         <item quantity="other">Getting today\'s news from %1$d of %2$d sources…</item>
     </plurals>
+    <plurals name="feed_some_failed">
+        <item quantity="one">%d source didn\'t answer</item>
+        <item quantity="other">%d sources didn\'t answer</item>
+    </plurals>
     <plurals name="feed_new_stories">
         <item quantity="one">%1$d new story</item>
         <item quantity="other">%1$d new stories</item>

@@ -5,39 +5,23 @@ package org.prauga.feed.feed
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import java.time.Instant
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.prauga.feed.core.data.FeedRepository
 import org.prauga.feed.core.data.FeedSnapshot
 import org.prauga.feed.core.data.ListsRepository
-import org.prauga.feed.core.data.RefreshState
 import org.prauga.feed.core.data.SourceRepository
 import org.prauga.feed.core.model.Source
 import org.prauga.feed.core.model.Story
-
-data class FeedUiState(
-    val stories: List<Story> = emptyList(),
-    val earlier: List<Story> = emptyList(),
-    val newCount: Int = 0,
-    val refresh: RefreshState = RefreshState(),
-    val lastRefresh: Instant? = null,
-    val loaded: Boolean = false,
-    val hasSources: Boolean = true,
-    val showEarlier: Boolean = false,
-    /**
-     * Followed mailing lists, and how many of their threads have unread messages; null when none.
-     */
-    val listsUnread: Int? = null,
-    /** A refresh the reader asked for by pulling down, as opposed to an automatic one. */
-    val pulling: Boolean = false,
-)
 
 /**
  * Keeps the list steady while someone reads: until they scroll, new stories flow straight in; after
@@ -50,6 +34,9 @@ class FeedViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(FeedUiState())
     val state: StateFlow<FeedUiState> = _state.asStateFlow()
+
+    private val _effects = Channel<FeedEffect>(Channel.BUFFERED)
+    val effects: Flow<FeedEffect> = _effects.receiveAsFlow()
 
     private var latest = FeedSnapshot.Empty
     private var reading = false
@@ -83,13 +70,29 @@ class FeedViewModel(
         }
     }
 
-    fun refreshIfStale() {
+    fun onEvent(event: FeedEvent) {
+        when (event) {
+            FeedEvent.Opened -> refreshIfStale()
+            FeedEvent.Pull,
+            FeedEvent.Retry -> refresh()
+            FeedEvent.StartedReading -> reading = true
+            FeedEvent.ShowNew -> showNew()
+            FeedEvent.ToggleEarlier -> _state.update { it.copy(showEarlier = !it.showEarlier) }
+            is FeedEvent.Seen -> seen(event.stories)
+            is FeedEvent.HideSource -> hide(event.source)
+            is FeedEvent.UnhideSource ->
+                viewModelScope.launch { sources.setMuted(event.source.id, false) }
+            is FeedEvent.MuteWord -> viewModelScope.launch { sources.muteWord(event.word) }
+        }
+    }
+
+    private fun refreshIfStale() {
         viewModelScope.launch {
             if (!feed.state.value.running && feed.isStale()) refresh(force = false)
         }
     }
 
-    fun refresh(force: Boolean = true) {
+    private fun refresh(force: Boolean = true) {
         viewModelScope.launch {
             _state.update { it.copy(hasSources = sources.hasSources(), pulling = force) }
             feed.refresh(force)
@@ -97,19 +100,13 @@ class FeedViewModel(
         }
     }
 
-    /** Called once the reader has scrolled: from now on, keep the list steady. */
-    fun startedReading() {
-        reading = true
-    }
-
-    fun showNew() {
+    private fun showNew() {
         reading = false
         apply(latest)
+        viewModelScope.launch { _effects.send(FeedEffect.ScrollToTop) }
     }
 
-    fun toggleEarlier() = _state.update { it.copy(showEarlier = !it.showEarlier) }
-
-    fun seen(stories: List<Story>) {
+    private fun seen(stories: List<Story>) {
         val ids = stories.flatMap { s ->
             s.articles.filterNot { it.article.seen }.map { it.article.id }
         }
@@ -124,11 +121,12 @@ class FeedViewModel(
         }
     }
 
-    fun hide(source: Source) = viewModelScope.launch { sources.setMuted(source.id, true) }
-
-    fun unhide(source: Source) = viewModelScope.launch { sources.setMuted(source.id, false) }
-
-    fun muteWord(word: String) = viewModelScope.launch { sources.muteWord(word) }
+    private fun hide(source: Source) {
+        viewModelScope.launch {
+            sources.setMuted(source.id, true)
+            _effects.send(FeedEffect.SourceHidden(source))
+        }
+    }
 
     private fun apply(snapshot: FeedSnapshot) {
         _state.update { current ->
