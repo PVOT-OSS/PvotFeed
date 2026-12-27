@@ -29,7 +29,9 @@ class ReaderViewModel(
             preferences.textScale.collect { scale -> _state.update { it.copy(textScale = scale) } }
         }
         viewModelScope.launch {
-            _state.update { it.copy(article = reader.article(articleId)) }
+            val article = reader.article(articleId)
+            _state.update { it.copy(loaded = true, article = article) }
+            if (article == null) return@launch
             feed.markRead(articleId)
             feed.markSeen(listOf(articleId))
             val content = reader.content(articleId)

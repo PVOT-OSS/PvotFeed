@@ -32,7 +32,7 @@ sealed interface ReaderContent {
     data class Full(val extracted: Extracted) : ReaderContent
 
     /** The page couldn't be read; only the feed's summary is available. */
-    data class SummaryOnly(val reason: String) : ReaderContent
+    data class SummaryOnly(val reason: SummaryReason, val status: Int? = null) : ReaderContent
 }
 
 class ReaderRepository(
@@ -64,7 +64,8 @@ class ReaderRepository(
                 return@withContext ReaderContent.Full(Extracted.fromJson(it.json))
             }
             val article =
-                db.articles().byId(id) ?: return@withContext ReaderContent.SummaryOnly("Gone")
+                db.articles().byId(id)
+                    ?: return@withContext ReaderContent.SummaryOnly(SummaryReason.GONE)
             val fromFeed =
                 article.contentHtml
                     ?.takeIf { Html.text(it).length >= FULL_TEXT }
@@ -82,10 +83,14 @@ class ReaderRepository(
                         is FetchResult.Body ->
                             Extractor.extract(page.bytes.decodeToString(), page.finalUrl)
                         is FetchResult.Failed ->
-                            return@withContext ReaderContent.SummaryOnly(page.reason)
+                            return@withContext ReaderContent.SummaryOnly(
+                                if (page.status == null) SummaryReason.OFFLINE
+                                else SummaryReason.REFUSED,
+                                page.status,
+                            )
                         FetchResult.NotModified -> null
                     }
-                    ?: return@withContext ReaderContent.SummaryOnly("Unreadable")
+                    ?: return@withContext ReaderContent.SummaryOnly(SummaryReason.UNREADABLE)
             val usable =
                 if (extracted.wordCount < MIN_WORDS && article.contentHtml != null)
                     extracted.copy(
@@ -93,7 +98,7 @@ class ReaderRepository(
                     )
                 else extracted
             if (usable.blocks.none { it is Block.Text })
-                return@withContext ReaderContent.SummaryOnly("Unreadable")
+                return@withContext ReaderContent.SummaryOnly(SummaryReason.UNREADABLE)
             db.extracted().put(ExtractedEntity(id, usable.toJson(), clock().toEpochMilli()))
             ReaderContent.Full(usable)
         }

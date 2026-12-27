@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.prauga.pvot.coreui.PvotEmptyContent
 import com.prauga.pvot.designsystem.components.PvotScreen
 import com.prauga.pvot.designsystem.components.PvotScreenDefaults
 import com.prauga.pvot.designsystem.components.PvotScreenScaffold
@@ -43,6 +44,7 @@ import com.prauga.pvot.designsystem.components.button.PvotButton
 import com.prauga.pvot.designsystem.components.button.PvotButtonStyle
 import com.prauga.pvot.designsystem.navigation.PvotTopBar
 import com.prauga.pvot.designsystem.navigation.PvotTopBarAction
+import com.prauga.pvot.designsystem.theme.PvotSpacing
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -53,6 +55,7 @@ import org.prauga.feed.common.openLink
 import org.prauga.feed.common.shareLink
 import org.prauga.feed.core.data.ReaderArticle
 import org.prauga.feed.core.data.ReaderContent
+import org.prauga.feed.core.data.SummaryReason
 import org.prauga.feed.core.reader.Block
 
 @Composable
@@ -83,7 +86,10 @@ private fun ReaderLayout(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.Start,
         ) {
-            if (article == null) return@PvotScreen
+            if (article == null) {
+                item(key = "state") { if (state.loaded) Missing(onBack) else Loading() }
+                return@PvotScreen
+            }
             val content = state.content
             val full = (content as? ReaderContent.Full)?.extracted
             item(key = "title") { ArticleHeader(article, full?.byline, state) }
@@ -103,7 +109,7 @@ private fun ReaderLayout(
                 is ReaderContent.SummaryOnly -> {
                     item(key = "summary") { Paragraph(article.summary, state.textScale) }
                     item(key = "failed") {
-                        Unreadable(content.reason, onOpen = { openLink(context, article.url) })
+                        Unreadable(content, onOpen = { openLink(context, article.url) })
                     }
                 }
                 is ReaderContent.Full -> {
@@ -203,10 +209,16 @@ private fun ArticleHeader(article: ReaderArticle, byline: String?, state: Reader
 }
 
 @Composable
-private fun Unreadable(reason: String, onOpen: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun Unreadable(content: ReaderContent.SummaryOnly, onOpen: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(PvotSpacing.S)) {
         Text(
-            stringResource(R.string.reader_failed, reason),
+            when (content.reason) {
+                SummaryReason.GONE -> stringResource(R.string.reader_summary_gone)
+                SummaryReason.UNREADABLE -> stringResource(R.string.reader_summary_unreadable)
+                SummaryReason.OFFLINE -> stringResource(R.string.reader_summary_offline)
+                SummaryReason.REFUSED ->
+                    stringResource(R.string.reader_summary_refused, content.status ?: 0)
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -216,6 +228,16 @@ private fun Unreadable(reason: String, onOpen: () -> Unit) {
             style = PvotButtonStyle.Tonal,
         )
     }
+}
+
+@Composable
+private fun Missing(onBack: () -> Unit) {
+    PvotEmptyContent(
+        message = stringResource(R.string.reader_missing),
+        actionLabel = stringResource(R.string.story_back_to_feed),
+        onAction = onBack,
+        modifier = Modifier.fillMaxWidth().padding(top = MISSING_TOP),
+    )
 }
 
 @Composable
@@ -302,3 +324,5 @@ private fun Loading() {
         }
     }
 }
+
+private val MISSING_TOP = 64.dp

@@ -56,7 +56,11 @@
     <string name="story_missing">This story is no longer in your feed.</string>
     <string name="story_back_to_feed">Back to the feed</string>
 
-    <string name="reader_failed">Couldn\'t load the full article (%1$s). Here is the summary.</string>
+    <string name="reader_summary_gone">This article is no longer stored. Here is the summary.</string>
+    <string name="reader_summary_unreadable">This page can\'t be shown in the reader, such as a live blog or a video page. Here is the summary.</string>
+    <string name="reader_summary_offline">Couldn\'t load the full article. Check your connection. Here is the summary.</string>
+    <string name="reader_summary_refused">The site didn\'t send the article (error %1$d). Here is the summary.</string>
+    <string name="reader_missing">This article is no longer in your feed.</string>
     <string name="reader_text_size">Text size</string>
     <string name="reader_by">By %1$s</string>
     <string name="reader_minutes">%1$d min read</string>
