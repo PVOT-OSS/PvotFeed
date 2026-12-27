@@ -29,6 +29,7 @@ import org.prauga.feed.reader.ReaderScreen
 import org.prauga.feed.reader.ReaderViewModel
 import org.prauga.feed.settings.AboutScreen
 import org.prauga.feed.settings.SettingsScreen
+import org.prauga.feed.settings.SettingsViewModel
 import org.prauga.feed.setup.SetupScreen
 import org.prauga.feed.setup.SetupViewModel
 import org.prauga.feed.sources.SourcesScreen
@@ -206,8 +207,7 @@ private fun EntryProviderScope<NavKey>.manageEntries(
     }
     entry<SettingsKey> {
         SettingsScreen(
-            preferences = container.preferences,
-            sources = container.sources,
+            viewModel = viewModel { SettingsViewModel(container.preferences, container.sources) },
             onOpenSources = { backStack.add(SourcesKey()) },
             onOpenAbout = { backStack.add(AboutKey) },
             onBack = back,

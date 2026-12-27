@@ -4,8 +4,6 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:ThreadScreen.kt:private fun layout: List&lt;Part&gt;</ID>
     <ID>LambdaParameterEventTrailing:StoryScreen.kt:onClick: () -&gt; Unit</ID>
-    <ID>LongMethod:SettingsScreen.kt:@Composable fun AboutScreen</ID>
-    <ID>LongMethod:SettingsScreen.kt:@Composable fun SettingsScreen</ID>
     <ID>LongMethod:SourcesScreen.kt:@Composable fun SourcesScreen</ID>
     <ID>LongMethod:ThreadScreen.kt:@Composable fun ThreadScreen</ID>
     <ID>MagicNumber:FeedApplication.kt:FeedApplication$1024</ID>
@@ -21,9 +19,6 @@
     <ID>MagicNumber:ReaderScreen.kt:3</ID>
     <ID>MagicNumber:ReaderScreen.kt:6</ID>
     <ID>MagicNumber:ReaderScreen.kt:9f</ID>
-    <ID>MagicNumber:SettingsScreen.kt:0.05f</ID>
-    <ID>MagicNumber:SettingsScreen.kt:0.9f</ID>
-    <ID>MagicNumber:SettingsScreen.kt:1.2f</ID>
     <ID>MagicNumber:SetupScreen.kt:3</ID>
     <ID>MagicNumber:SetupScreen.kt:5</ID>
     <ID>MagicNumber:StoryCards.kt:0.72f</ID>
@@ -34,8 +29,6 @@
     <ID>MagicNumber:ThreadScreen.kt:3</ID>
     <ID>ModifierMissing:ListsScreen.kt:@Composable fun ListsScreen</ID>
     <ID>ModifierMissing:ListsScreen.kt:@Composable fun Tags</ID>
-    <ID>ModifierMissing:SettingsScreen.kt:@Composable fun AboutScreen</ID>
-    <ID>ModifierMissing:SettingsScreen.kt:@Composable fun SettingsScreen</ID>
     <ID>ModifierMissing:SourcesScreen.kt:@Composable fun SourcesScreen</ID>
     <ID>ModifierMissing:StoryCards.kt:@Composable fun CaughtUpCard</ID>
     <ID>ModifierMissing:ThreadScreen.kt:@Composable fun ThreadScreen</ID>
