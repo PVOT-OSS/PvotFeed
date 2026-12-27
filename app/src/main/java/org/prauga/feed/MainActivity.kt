@@ -33,5 +33,9 @@ class MainActivity : PvotBaseActivity() {
     }
 
     private fun sharedText(intent: Intent?): String? =
-        if (intent?.action == Intent.ACTION_SEND) intent.getStringExtra(Intent.EXTRA_TEXT) else null
+        if (intent?.action == Intent.ACTION_SEND)
+            intent.getStringExtra(Intent.EXTRA_TEXT)?.take(MAX_SHARED_TEXT)
+        else null
 }
+
+private const val MAX_SHARED_TEXT = 2048
